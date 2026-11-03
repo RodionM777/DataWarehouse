@@ -1,0 +1,6 @@
+Person([person_id]{.underline}, name, surname)
+Location([location_id]{.underline})
+Machine([machine_id]{.underline}, machine_serial, location_id REF Location)
+Ingredient([ingredient_id]{.underline}, name, intensity)
+Usage([usage_id]{.underline}, machine_id REF Machine, person_id REF Person, start_datetime, duration, ingredient_id REF Ingredient, load)
+Satisfaction([usage_id]{.underline} REF Usage, level, description)
