@@ -43,9 +43,9 @@ def replace_laundry_machine_data(machine: dict, actions: dict) -> dict:
     return machine
 
 def main():
-    with (open("../input/washing.json") as washing,
-          open("../input/drying.json") as drying,
-          open("../input/machines.json", "w") as laundry, ):
+    with (open("../input/washing.json", encoding="utf-8") as washing,
+          open("../input/drying.json", encoding="utf-8") as drying,
+          open("../input/machines.json", "w", encoding="utf-8") as laundry, ):
         washing_machines = json.load(washing)["results"]
         drying_machines = json.load(drying)["results"]
 
@@ -139,7 +139,7 @@ def main():
         json.dump(machines, laundry, indent=4)
 
 
-        with open('../output/unique-machines.csv', 'w') as f:
+        with open('../output/unique-machines.csv', 'w', encoding="utf-8") as f:
             f.write(
                 '{},{},{},{},{}\n'.format(
                     "serialNumber",

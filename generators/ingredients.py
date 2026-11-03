@@ -4,7 +4,7 @@ import re
 from .machines import *
 
 def main():
-    with (open("../input/ingredient.json") as ingredient, ):
+    with (open("../input/ingredient.json", encoding="utf-8") as ingredient, ):
         ingredients = json.load(ingredient)["results"]
 
     columns = [
