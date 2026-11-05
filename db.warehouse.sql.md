@@ -20,7 +20,7 @@
 - **Brand** (Varchar(127)): Brand of the machine
 - **Model** (Varchar(127)): Model of the machine
 - **Type** (Varchar(127)): Type of the machine. Allowed values: ('Washing Machine', 'Dryer')
-- **Max_Load** (Numeric(10, 2)): Maximum load the machine can take
+- **Max_Load** (Numeric(10, 2)): Maximum load the machine can take in kilograms
 
 ### INGREDIENT (Dimension Table)
 *One tuple describes the ingredient that can be used in a washing machine cycle*
@@ -60,7 +60,7 @@
 - **Duration_Band** (Varchar(20)): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
 - **Ingredient_Id** (Numeric, FK): Ingredient
 - **Location_Id** (Numeric, FK): Location
-- **Machine_Load** (Numeric(5,2)): Weight of clothes put into the machine.
+- **Machine_Load_Category** (Varchar(20)) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
 - **Satisfaction_Level** (Numeric): Allowed values: (1-5).
 - **Satisfaction_Description** (Varchar(Max)): Textual Review of Service by Customer
 

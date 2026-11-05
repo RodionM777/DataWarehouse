@@ -24,7 +24,7 @@ create table "machine" -- (Dimension Table) -- One tuple describe an individual 
     brand varchar(127) not null, -- (%s): Brand of the machine
     model varchar(127) not null, -- (%s): Model of the machine
     type varchar(127) not null, -- (%s): Type of the machine. Allowed values: ('Washing Machine', 'Dryer')
-    max_load decimal(10, 2) not null, -- (%s): Maximum load the machine can take
+    max_load decimal(10, 2) not null, -- (%s): Maximum load the machine can take in kilograms
     primary key (machine_id)
 );
 
@@ -74,7 +74,7 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     duration_band varchar(20) not null, -- (%s): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
     ingredient_id bigint, -- (%s, FK): Ingredient
     location_id bigint not null, -- (%s, FK): Location
-    machine_load decimal(5,2) not null, -- (%s): Weight of clothes put into the machine.
+    machine_load_category varchar(20) not null, -- (%s) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
     satisfaction_level int not null, -- (%s): Allowed values: (1-5).
     satisfaction_description varchar(max), -- (%s): Textual Review of Service by Customer
     primary key (usage_id),
