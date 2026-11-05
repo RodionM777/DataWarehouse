@@ -8,8 +8,10 @@ def main(args=None):
     with open(filename, "r", encoding="utf-8") as f:
         lines = [line.strip() for line in f]
 
-    output = open(filename + ".md", "w", encoding="utf-8")
-    fprint = partial(print, file=output, end="")
+    output_spec = open(filename + ".md", "w", encoding="utf-8")
+    output_check = open(filename + "-check.md", "w", encoding="utf-8")
+    fprint_spec = partial(print, file=output_spec, end="")
+    fprint_check = partial(print, file=output_check, end="")
 
     type_cast = {
         'decimal': 'numeric',
@@ -32,8 +34,9 @@ def main(args=None):
         assert match is not None
         table_name ,= match.groups()
 
-        fprint(f"### {table_name.capitalize()} {table_type.title()}\n")
-        fprint(f"*{table_desc}*\n")
+        fprint_spec(f"### {table_name.upper()} {table_type.title()}\n")
+        fprint_spec(f"*{table_desc}*\n")
+        fprint_check(f"### {table_name.upper()}\n")
 
         if lines[0].startswith("("):
             _, lines.pop(0)
@@ -54,9 +57,15 @@ def main(args=None):
             if '%s' in description:
                 description = description.replace('%s', col_type.title())
 
-            fprint(f"- **{col_name.title()}** {description}\n")
+            fprint_spec(f"- **{col_name.title()}** {description}\n")
+            fprint_check(f"- **{col_name.title()}**: ")
+            if "FK" in description:
+                fprint_check("Foreign key from dimension table. ")
+            if "BK" in description:
+                fprint_check("Business key ")
+            fprint_check(f"\n")
 
-        fprint("\n")
+        fprint_spec("\n")
 
 if __name__ == '__main__':
     main(sys.argv)

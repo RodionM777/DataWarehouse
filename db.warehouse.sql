@@ -50,7 +50,7 @@ create table "date" -- (Dimension Table) -- One tuple describes one day.
     day_of_week_no int not null, -- (%s): Weekday's numeric value.
     working_day varchar(20) not null, -- (%s): Allowed values: day off, working day.
     vacation varchar(30) not null, -- (%s): Vacation time characteristics. Allowed values: non-holiday, winter holiday, summer holiday.
-    holiday varchar(50) not null, -- (%s): ype of holiday. Allowed values: Christmas, Grandmother's day, Grandfather's day, etc.
+    holiday varchar(50) not null, -- (%s): Type of holiday. Allowed values: Christmas, Grandmother's day, Grandfather's day, etc.
     before_holiday varchar(67) not null, -- (%s): Allowed values: tomorrow is Grandmother's day, tomorrow is Grandfather's day, etc.
     primary key (date_id)
 )
@@ -76,7 +76,7 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     location_id bigint not null, -- (%s, FK): Location
     machine_load decimal(5,2) not null, -- (%s): Weight of clothes put into the machine.
     satisfaction_level int not null, -- (%s): Allowed values: (1-5).
-    satisfaction_description varchar(max), -- (%s): Textual Review Of Service By Customer
+    satisfaction_description varchar(max), -- (%s): Textual Review of Service by Customer
     primary key (usage_id),
     constraint usage_time_id
         foreign key (time_id) references "time?" on update no action on delete no action,

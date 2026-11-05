@@ -1,4 +1,4 @@
-### Person (Dimension Table)
+### PERSON (Dimension Table)
 *One tuple describes one user of the laundry network*
 - **Person_Id** (Numeric, PK): User Identifier
 - **Pid** (Numeric, BK): Person Identification Number
@@ -6,14 +6,14 @@
 - **Surname** (Varchar(255)): Surname of the User
 - **Is_Current** (Boolean): 1 if information is current, otherwise 0 (SCD2 implementation)
 
-### Location (Dimension Table)
+### LOCATION (Dimension Table)
 *One tuple describes on laundry location*
 - **Location_Id** (Numeric, PK): Location Identifier
 - **District_Name** (Varchar(255)): District where the laundromat is located
 - **Postal_Code** (Varchar(127)): Postal Code of the location where the laundromat is located
 - **Street_And_Building_Number** (Varchar(Max)): Street and Building Number where the laundromat is located
 
-### Machine (Dimension Table)
+### MACHINE (Dimension Table)
 *One tuple describe an individual machine, that the laundry network owns*
 - **Machine_Id** (Numeric, PK): Machine Identifier
 - **Machine_Serial** (Varchar(127), BK): Unique machine model serial number
@@ -22,14 +22,14 @@
 - **Type** (Varchar(127)): Type of the machine. Allowed values: ('Washing Machine', 'Dryer')
 - **Max_Load** (Numeric(10, 2)): Maximum load the machine can take
 
-### Ingredient (Dimension Table)
+### INGREDIENT (Dimension Table)
 *One tuple describes the ingredient that can be used in a washing machine cycle*
 - **Ingredient_Id** (Numeric, PK): Ingredient Identifier
 - **Name** (Varchar(Max), BK): Full name of the ingredient
 - **"Brand?"** (Varchar(Max)): Brand of the ingredient
 - **Intensity** (Varchar(255)): Category of the intensity of the ingredient. Allowed values: ('Low', 'Medium', 'High')
 
-### Date (Dimension Table)
+### DATE (Dimension Table)
 *One tuple describes one day.*
 - **Date_Id** (Numeric, PK): Date identifier
 - **Date** (Date): Calendar date
@@ -40,16 +40,16 @@
 - **Day_Of_Week_No** (Numeric): Weekday's numeric value.
 - **Working_Day** (Varchar(20)): Allowed values: day off, working day.
 - **Vacation** (Varchar(30)): Vacation time characteristics. Allowed values: non-holiday, winter holiday, summer holiday.
-- **Holiday** (Varchar(50)): ype of holiday. Allowed values: Christmas, Grandmother's day, Grandfather's day, etc.
+- **Holiday** (Varchar(50)): Type of holiday. Allowed values: Christmas, Grandmother's day, Grandfather's day, etc.
 - **Before_Holiday** (Varchar(67)): Allowed values: tomorrow is Grandmother's day, tomorrow is Grandfather's day, etc.
 
-### Time? (Dimension Table)
+### TIME? (Dimension Table)
 *One tuple describes one hour (independent of date).*
 - **Time_Id** (Numeric, PK): Time identifier
 - **Hour** (Numeric): Hour (values from 0 to 23)
 - **Time_Of_Day** (Varchar(30)): Time of day. Allowed values: between 0 and 8, between 9 and 12, between 13 and 15, between 16 and 20, between 21 and 23
 
-### Usage (Fact Table)
+### USAGE (Fact Table)
 *One tuple describes one fact of machine usage. (The definition of fact is described in detail in Dimension Model).*
 - **Usage_Id** (Numeric):
 - **Machine_Id** (Numeric, FK): Machine
@@ -62,5 +62,5 @@
 - **Location_Id** (Numeric, FK): Location
 - **Machine_Load** (Numeric(5,2)): Weight of clothes put into the machine.
 - **Satisfaction_Level** (Numeric): Allowed values: (1-5).
-- **Satisfaction_Description** (Varchar(Max)): Textual Review Of Service By Customer
+- **Satisfaction_Description** (Varchar(Max)): Textual Review of Service by Customer
 
