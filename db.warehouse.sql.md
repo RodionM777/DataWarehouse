@@ -43,24 +43,31 @@
 - **Holiday** (Varchar(50)): Type of holiday. Allowed values: Christmas, Grandmother's day, Grandfather's day, etc.
 - **Before_Holiday** (Varchar(67)): Allowed values: tomorrow is Grandmother's day, tomorrow is Grandfather's day, etc.
 
-### TIME? (Dimension Table)
+### TIME (Dimension Table)
 *One tuple describes one hour (independent of date).*
 - **Time_Id** (Numeric, PK): Time identifier
 - **Hour** (Numeric): Hour (values from 0 to 23)
 - **Time_Of_Day** (Varchar(30)): Time of day. Allowed values: between 0 and 8, between 9 and 12, between 13 and 15, between 16 and 20, between 21 and 23
 
+### JUNK (Dimension Table)
+*One tuple whatever*
+- **Junk_Id** (Numeric, PK): Junk identifier
+- **Satisfaction_Description** (Varchar(Max)): Textual Review of Service by Customer
+- **Duration_Band** (Varchar(20)): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
+- **Machine_Load_Category** (Varchar(20)) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
+
 ### USAGE (Fact Table)
 *One tuple describes one fact of machine usage. (The definition of fact is described in detail in Dimension Model).*
-- **Usage_Id** (Numeric):
 - **Machine_Id** (Numeric, FK): Machine
 - **Person_Id** (Numeric, FK): Person
 - **Date_Id** (Numeric, FK): Start Date
 - **Time_Id** (Numeric, FK): Start Time
 - **Duration_Minutes** (Numeric): Length of machine cycle in minutes
-- **Duration_Band** (Varchar(20)): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
 - **Ingredient_Id** (Numeric, FK): Ingredient
 - **Location_Id** (Numeric, FK): Location
-- **Machine_Load_Category** (Varchar(20)) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
+- **Machine_Load** (Numeric): Actual Weight of the load in the machine
 - **Satisfaction_Level** (Numeric): Allowed values: (1-5).
-- **Satisfaction_Description** (Varchar(Max)): Textual Review of Service by Customer
+- **Ingredient_Used** (Boolean) 0 if ingredient_id is null else 1
+- **Use_Count** (Boolean) always 1
+- **Junk_Id** (Numeric, FK): Junk
 

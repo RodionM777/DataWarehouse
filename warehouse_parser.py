@@ -31,6 +31,7 @@ def main(args=None):
 
         create_table, table_type, table_desc = lines.pop(0).split(' -- ')
         match = re.search(r'^create table "(.+)"', create_table.lower())
+        print(match)
         assert match is not None
         table_name ,= match.groups()
 
@@ -41,11 +42,10 @@ def main(args=None):
         if lines[0].startswith("("):
             _, lines.pop(0)
 
-        while lines and not lines[0].startswith("primary key"):
+        while lines and not lines[0].startswith("primary key") and not lines[0].startswith("constraint"):
             line = lines.pop(0) # Column
             column_def, description = line.split(' -- ')
             column_def = column_def.removesuffix(',').strip()
-
             match = re.search(r'^([A-Za-z_?"]+) ([A-Za-z_0-9]+(?:\(.+?\))?)', column_def)
             assert match is not None
             col_name, col_type = match.groups()

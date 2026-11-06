@@ -55,7 +55,7 @@ create table "date" -- (Dimension Table) -- One tuple describes one day.
     primary key (date_id)
 )
 
-create table "time?" -- (Dimension Table) -- One tuple describes one hour (independent of date).
+create table "time" -- (Dimension Table) -- One tuple describes one hour (independent of date).
 (
     time_id bigint identity(1, 1), -- (%s, PK): Time identifier
     hour int not null, -- (%s): Hour (values from 0 to 23)
@@ -63,23 +63,32 @@ create table "time?" -- (Dimension Table) -- One tuple describes one hour (indep
     primary key (time_id)
 )
 
+create table "junk" -- (Dimension Table) -- The tuples correspond to all possible combinations of values for Metric Categories
+(
+    junk_id bigint identity(1, 1),  -- (%s, PK): Junk identifier
+    satisfaction_description varchar(max), -- (%s): Textual Review of Service by Customer
+    duration_band varchar(20) not null, -- (%s): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
+    machine_load_category varchar(20) not null, -- (%s) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
+    primary key (junk_id)
+)
+
 create table "usage" -- (Fact Table) -- One tuple describes one fact of machine usage. (The definition of fact is described in detail in Dimension Model).
 (
-    usage_id bigint identity(1, 1), -- (%s):
     machine_id bigint not null, -- (%s, FK): Machine
     person_id bigint not null, -- (%s, FK): Person
     date_id bigint not null, -- (%s, FK): Start Date
     time_id bigint not null, -- (%s, FK): Start Time
     duration_minutes int not null, -- (%s): Length of machine cycle in minutes
-    duration_band varchar(20) not null, -- (%s): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
     ingredient_id bigint, -- (%s, FK): Ingredient
     location_id bigint not null, -- (%s, FK): Location
-    machine_load_category varchar(20) not null, -- (%s) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
+    machine_load float not null, -- (%s): Actual Weight of the load in the machine
     satisfaction_level int not null, -- (%s): Allowed values: (1-5).
-    satisfaction_description varchar(max), -- (%s): Textual Review of Service by Customer
-    primary key (usage_id),
+    ingredient_used bit not null, -- (%s) 0 if ingredient_id is null else 1
+    use_count int not null default 1, -- (%s) always 1
+    junk_id bigint not null, -- (%s, FK): Junk
+    primary key (machine_id, person_id, date_id, time_id, location_id, ingredient_id, junk_id),
     constraint usage_time_id
-        foreign key (time_id) references "time?" on update no action on delete no action,
+        foreign key (time_id) references "time" on update no action on delete no action,
     constraint usage_date_id
         foreign key (date_id) references "date" on update no action on delete no action,
     constraint usage_machine_id
@@ -89,5 +98,7 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     constraint usage_person_id
         foreign key (person_id) references "person" on update no action on delete no action,
     constraint usage_location_id
-        foreign key (location_id) references "location" on update no action on delete no action
+        foreign key (location_id) references "location" on update no action on delete no action,
+    constraint usage_junk_id
+        foreign key (junk_id) references "junk" on update no action on delete no action
 );
