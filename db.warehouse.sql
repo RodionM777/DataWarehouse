@@ -17,7 +17,7 @@ create table "location" -- (Dimension Table) -- One tuple describes on laundry l
     primary key (location_id)
 );
 
-create table "machine" -- (Dimension Table) -- One tuple describe an individual machine, that the laundry network owns
+create table "machine" -- (Dimension Table) -- One tuple describes an individual machine, that the laundry network owns
 (
     machine_id bigint identity(1, 1), -- (%s, PK): Machine Identifier
     machine_serial varchar(127) not null, -- (%s, BK): Unique machine model serial number
@@ -32,7 +32,7 @@ create table "ingredient" -- (Dimension Table) -- One tuple describes the ingred
 (
     ingredient_id bigint identity(1, 1), -- (%s, PK): Ingredient Identifier
     name varchar(max) not null, -- (%s, BK): Full name of the ingredient
-    "brand?" varchar(max) not null, -- (%s): Brand of the ingredient
+    brand varchar(max) not null, -- (%s): Brand of the ingredient
     intensity varchar(255) not null, -- (%s): Category of the intensity of the ingredient. Allowed values: ('Low', 'Medium', 'High')
     primary key (ingredient_id),
     constraint ingredient_enum_check_intensity
