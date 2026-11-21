@@ -23,10 +23,10 @@ SELECT
     m.max_load,
     CASE
         WHEN u.machine_load BETWEEN 0 AND 2 THEN '-2'
-        WHEN u.machine_load BETWEEN 3 AND 4 THEN '2-4'
-        WHEN u.machine_load BETWEEN 5 AND 7 THEN '5-7'
-        WHEN u.machine_load BETWEEN 8 AND 10 THEN '8-10'
-        WHEN u.machine_load >= 11 THEN '10-'
+        WHEN u.machine_load BETWEEN 2 AND 4 THEN '2-4'
+        WHEN u.machine_load BETWEEN 4 AND 7 THEN '4-7'
+        WHEN u.machine_load BETWEEN 7 AND 10 THEN '7-10'
+        WHEN u.machine_load > 10 THEN '10-'
     END AS machine_load_category,
 
     -- Ingredient

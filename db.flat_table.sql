@@ -1,9 +1,9 @@
 -- ===================== Flat table =====================
 
-DROP TABLE IF EXISTS dbo.FLAT_TABLE;
+DROP TABLE IF EXISTS dbo.flat_table;
 GO
 
-CREATE TABLE dbo.FLAT_TABLE (
+CREATE TABLE dbo.flat_table (
     usage_id              BIGINT           NOT NULL,
     duration_minutes      INT              NOT NULL,
     machine_load          FLOAT            NOT NULL,
@@ -106,7 +106,7 @@ GO
 
 -- ===================== Load the flat table from the view =====================
 
-INSERT INTO dbo.FLAT_TABLE (
+INSERT INTO dbo.flat_table (
     usage_id, duration_minutes, machine_load, satisfaction_level, ingredient_used, use_count,
     pid, name, surname, is_current,
     machine_serial, brand, model, type, max_load, machine_load_category,
@@ -131,7 +131,7 @@ GO
 
 -- ===================== Test query: first 20 rows of the flat table =====================
 
-SELECT * FROM dbo.FLAT_TABLE ORDER BY usage_date, usage_id;
+SELECT * FROM dbo.flat_table ORDER BY usage_date, usage_id;
 GO
 
 -- ===================== Check: table and column descriptions =====================
@@ -145,6 +145,6 @@ JOIN sys.objects AS o ON o.object_id = ep.major_id
 LEFT JOIN sys.columns AS c ON c.object_id = ep.major_id AND c.column_id = ep.minor_id
 WHERE ep.class = 1
   AND ep.name = N'MS_Description'
-  AND ep.major_id = OBJECT_ID(N'dbo.FLAT_TABLE')
+  AND ep.major_id = OBJECT_ID(N'dbo.flat_table')
 ORDER BY ep.minor_id;
 GO
