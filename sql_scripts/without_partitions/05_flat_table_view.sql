@@ -74,7 +74,7 @@ SELECT
 FROM dbo.usage AS u
 JOIN dbo.person AS p ON p.person_id = u.person_id
 JOIN dbo.machine AS m ON m.machine_id = u.machine_id
-JOIN dbo.ingredient AS i ON i.ingredient_id = u.ingredient_id
+LEFT JOIN dbo.ingredient AS i ON i.ingredient_id = u.ingredient_id
 JOIN dbo.location AS l ON l.location_id = u.location_id
 JOIN dbo.date AS d ON d.date_id = u.date_id
 JOIN dbo.time AS t ON t.time_id = u.time_id;
