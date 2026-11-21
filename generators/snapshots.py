@@ -235,7 +235,7 @@ def main():
     t1_count, t1_usages, t1_satisfactions = make_usages(
         fake,
         range(1, USAGE_ROWS_T1 + 1),
-        datetime(2023, 1, 1),
+        datetime(2024, 1, 1),
         (1, 500000),
         machines,
         serial_to_spec,
@@ -244,6 +244,9 @@ def main():
     )
 
     t1_count, t1_usages, t1_satisfactions = remove_overlapping(t1_usages, t1_satisfactions, 1)
+
+    t1_usages = reset_index(t1_usages, 'usage_id', start=1)
+    t1_satisfactions = reset_index(t1_satisfactions, 'usage_id', start=1)
 
     write_csv('../output/T1_usage.csv', t1_usages, ['usage_id', 'machine_id', 'person_id', 'start_datetime', 'duration', 'ingredient_id', 'load'])
     write_csv('../output/T1_satisfaction.csv', t1_satisfactions, ['usage_id', 'level', 'description'])
@@ -282,7 +285,7 @@ def main():
     t2_count, t2_usages, t2_satisfactions = make_usages(
         fake,
         range(USAGE_ROWS_T1 + 1, USAGE_ROWS_T1 + USAGE_ROWS_T2 + 1),
-        datetime(2024, 1, 1),
+        datetime(2025, 1, 1),
         (1, 300000),
         machines,
         serial_to_spec,
@@ -290,7 +293,10 @@ def main():
         num_ingredients=NUM_INGREDIENTS,
     )
 
-    t2_count, t2_usages, t2_satisfactions = remove_overlapping(t2_usages, t2_satisfactions, t1_count + 11)
+    t2_count, t2_usages, t2_satisfactions = remove_overlapping(t2_usages, t2_satisfactions, USAGE_ROWS_T1 + 11)
+
+    t2_usages = reset_index(t2_usages, 'usage_id', start=t1_count + 1)
+    t2_satisfactions = reset_index(t2_satisfactions, 'usage_id', start=t1_count + 1)
 
     t2_count += t1_count
     t2_usages = t1_usages + t2_usages

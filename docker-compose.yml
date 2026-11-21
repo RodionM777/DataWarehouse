@@ -1,0 +1,44 @@
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: mssql-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "P@ssw0rd!"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./output:/mssql-files:Z
+    ports:
+      - "1433:1433"
+    networks:
+      - data-net
+  cube:
+    image: cubejs/cube:latest
+    container_name: cube-core
+    ports:
+      - "4000:4000"
+    environment:
+      - CUBEJS_DEV_MODE=true
+      - CUBEJS_DB_TYPE=mssql
+      - CUBEJS_DB_HOST=mssql
+      - CUBEJS_DB_PORT=1433
+      - CUBEJS_DB_NAME=Laundry
+      - CUBEJS_DB_USER=sa
+      - CUBEJS_DB_PASS=P@ssw0rd!
+      - CUBEJS_API_SECRET=your_cube_secret_token_12345
+      - CUBEJS_SCHEMA_PATH=model
+      - CUBEJS_DB_SSL=false
+    volumes:
+      - ./cube/schema:/cube/conf/model
+    depends_on:
+      - mssql
+    networks:
+      - data-net
+
+volumes:
+  mssql_data:
+
+networks:
+  data-net:
+    driver: bridge
