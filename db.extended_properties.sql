@@ -2,6 +2,8 @@
 CREATE OR ALTER PROCEDURE dbo.SetDesc @objectName SYSNAME, @columnName SYSNAME = NULL, @description NVARCHAR(3750)
 AS
 BEGIN
+  SET @objectName = LOWER(@objectName);
+  SET @columnName = LOWER(@columnName);
   DECLARE @object_id INT = OBJECT_ID(N'dbo.' + QUOTENAME(@objectName));
   DECLARE @l1t NVARCHAR(128);
   SELECT @l1t = CASE type WHEN 'V' THEN N'VIEW' WHEN 'U' THEN N'TABLE' END
