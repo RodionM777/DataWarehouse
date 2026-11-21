@@ -36,7 +36,7 @@ create table "ingredient" -- (Dimension Table) -- One tuple describes the ingred
 (
     ingredient_id bigint identity(1, 1), -- (%s, PK): Ingredient Identifier
     name varchar(max) not null, -- (%s, BK): Full name of the ingredient
-    brand varchar(max) not null, -- (%s): Brand of the ingredient
+    brand varchar(32) not null, -- (%s): Brand of the ingredient
     intensity varchar(255) not null, -- (%s): Category of the intensity of the ingredient. Allowed values: ('Low', 'Medium', 'High')
     primary key (ingredient_id),
     constraint ingredient_enum_check_intensity
