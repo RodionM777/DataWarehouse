@@ -1,37 +1,48 @@
 cubes:
   - name: Machine
     sql_table: dbo.machine
-    data_source: default
-
-    joins: []
+    title: Machines
+    description: Dimension of machines, joined to the usage fact by machine identifier.
 
     dimensions:
-      - name: machine_id
+      - name: machineId
         sql: machine_id
         type: number
         primary_key: true
+        public: false
+        description: Surrogate key identifying a machine.
 
-      - name: brand
-        sql: brand
-        type: string
-
-      - name: machine_serial
+      - name: machineSerial
         sql: machine_serial
         type: string
+        description: Unique machine model serial number.
 
-      - name: model
+      - name: machineBrand
+        sql: brand
+        type: string
+        description: Brand of the machine.
+
+      - name: machineModel
         sql: model
         type: string
+        description: Model of the machine.
 
-      - name: type
+      - name: machineType
         sql: type
         type: string
+        description: Type of the machine.
 
-    measures:
-      - name: count
-        type: count
+      - name: maxLoad
+        sql: max_load
+        type: number
+        description: Maximum load the machine can take in kilograms.
 
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
-
+    hierarchies:
+      - name: usageMachineHierarchy
+        title: Usage Machine
+        levels:
+          - machineId
+          - machineSerial
+          - machineBrand
+          - machineModel
+          - machineType

@@ -1,25 +1,30 @@
 cubes:
   - name: Time
     sql_table: dbo.time
-    data_source: default
-
-    joins: []
+    title: Times
+    description: Dimension of times, joined to the usage fact by time identifier.
 
     dimensions:
-      - name: time_id
+      - name: timeId
         sql: time_id
         type: number
         primary_key: true
+        public: false
+        description: Surrogate key identifying a time.
 
-      - name: time_of_day
+      - name: hour
+        sql: hour
+        type: number
+        description: Hour (values from 0 to 23).
+
+      - name: timeOfDay
         sql: time_of_day
         type: string
+        description: Time of day.
 
-    measures:
-      - name: count
-        type: count
-
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
-
+    hierarchies:
+      - name: usageTimeHierarchy
+        title: Usage Time
+        levels:
+          - timeOfDay
+          - hour

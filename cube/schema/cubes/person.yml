@@ -1,33 +1,33 @@
 cubes:
   - name: Person
     sql_table: dbo.person
-    data_source: default
-
-    joins: []
+    title: People
+    description: Dimension of people, joined to the usage fact by person identifier.
 
     dimensions:
-      - name: person_id
+      - name: personId
         sql: person_id
         type: number
         primary_key: true
+        public: false
+        description: Surrogate key identifying a person.
 
-      - name: is_current
-        sql: is_current
-        type: string
+      - name: pid
+        sql: pid
+        type: number
+        description: Person Identification Number.
 
       - name: name
         sql: name
         type: string
+        description: Name of the person.
 
       - name: surname
         sql: surname
         type: string
+        description: Surname of the person.
 
-    measures:
-      - name: count
-        type: count
-
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
-
+      - name: isCurrent
+        sql: is_current
+        type: boolean
+        description: 1 if information is current, otherwise 0.

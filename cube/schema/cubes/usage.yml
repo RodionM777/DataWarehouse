@@ -1,11 +1,9 @@
 cubes:
   - name: Usage
     sql_table: dbo.usage
-    title: Laundry Machine Usage
+    title: Laundry Usage
     description: >
-      Machine usage semantic model built on the usage fact table. Each row
-      represents a single machine usage event, with details about the machine,
-      person, location, date, time, and usage parameters.
+      Usage semantic model built on the usage table. Each row represents a machine usage fact.
 
     joins:
       - name: Machine
@@ -20,6 +18,10 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.location_id = {Location.location_id}"
 
+      - name: Ingredient
+        relationship: many_to_one
+        sql: "{CUBE}.ingredient_id = {Ingredient.ingredient_id}"
+
       - name: Date
         relationship: many_to_one
         sql: "{CUBE}.date_id = {Date.date_id}"
@@ -28,47 +30,57 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.time_id = {Time.time_id}"
 
-      - name: Ingredient
-        relationship: many_to_one
-        sql: "{CUBE}.ingredient_id = {Ingredient.ingredient_id}"
-
     measures:
       - name: usageCount
         type: count
-        description: Number of machine usage fact rows in the selected context.
+        description: Number of usage fact rows in the selected context.
 
-      - name: totalDurationMinutes
+      - name: totalDuration
         sql: duration_minutes
         type: sum
-        description: Total duration of all machine usage events in minutes.
+        description: Total duration of all usage sessions in minutes.
 
-      - name: averageDurationMinutes
-        sql: "1.0 * {totalDurationMinutes} / NULLIF({usageCount}, 0)"
+      - name: averageDuration
+        sql: "1.0 * {totalDuration} / NULLIF({usageCount}, 0)"
         type: number
         format: number_2
-        description: Average duration of machine usage events in minutes.
+        description: Average duration of each usage session.
 
-      - name: totalLoad
-        sql: machine_load
-        type: sum
-        description: Total weight of loads across all machine usage events.
+      - name: maxLoad
+        sql: MAX(machine_load)
+        type: max
+        description: Maximum load across all usage sessions.
+
+      - name: minLoad
+        sql: MIN(machine_load)
+        type: min
+        description: Minimum load across all usage sessions.
 
       - name: averageLoad
-        sql: "1.0 * {totalLoad} / NULLIF({usageCount}, 0)"
+        sql: "1.0 * SUM(machine_load) / NULLIF({usageCount}, 0)"
         type: number
         format: number_2
-        description: Average weight of loads per machine usage event.
-
-      - name: satisfactionLevel
-        sql: satisfaction_level
-        type: avg
-        description: Average satisfaction level of machine usage events.
+        description: Average load across all usage sessions.
 
       - name: ingredientUsageCount
-        sql: "1.0 * {usageCount} / NULLIF(SUM(ingredient_used), 0)"
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.ingredient_id IS NOT NULL"
+        description: Number of usage sessions with ingredients used.
+
+      - name: noIngredientUsageCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.ingredient_id IS NULL"
+        description: Number of usage sessions with no ingredients used.
+
+      - name: ingredientUsageRatio
+        sql: "1.0 * {ingredientUsageCount} / NULLIF({usageCount}, 0)"
         type: number
-        format: number_2
-        description: Percentage of machine usage events that used ingredients.
+        format: percent_2
+        description: Share of usage sessions with ingredients used.
 
     dimensions:
       - name: factKey
@@ -76,59 +88,59 @@ cubes:
         type: number
         primary_key: true
         public: false
-        description: Source identity key for the usage fact grain, used to prevent measure fanout across authors.
+        description: Source identity key for the usage fact grain, used to prevent measure fanout.
 
-      - name: machineSerial
-        sql: machine_serial
-        type: string
-        description: Serial number of the machine used.
-
-      - name: personName
-        sql: name
-        type: string
-        description: Name of the person who used the machine.
-
-      - name: personSurname
-        sql: surname
-        type: string
-        description: Surname of the person who used the machine.
-
-      - name: districtName
-        sql: district_name
-        type: string
-        description: District where the laundromat is located.
-
-      - name: postalCode
-        sql: postal_code
-        type: string
-        description: Postal code of the location where the laundromat is located.
-
-      - name: streetAndBuildingNumber
-        sql: street_and_building_number
-        type: string
-        description: Street and building number where the laundromat is located.
-
-      - name: usageDate
-        sql: date
-        type: time
-        description: Date when the machine usage occurred.
-
-      - name: usageTime
-        sql: hour
+      - name: machineId
+        sql: machine_id
         type: number
-        description: Hour when the machine usage occurred.
+        description: Identifier for the machine used.
 
-      - name: ingredientName
-        sql: name
-        type: string
-        description: Name of the ingredient used in the machine cycle.
+      - name: personId
+        sql: person_id
+        type: number
+        description: Identifier for the person using the machine.
 
-      - name: ingredientBrand
-        sql: brand
-        type: string
-        description: Brand of the ingredient used.
+      - name: locationId
+        sql: location_id
+        type: number
+        description: Identifier for the location where the machine was used.
 
-      - name: ingredientIntensity
-        sql: intensity
-        type: string
-        description: Intensity category of the ingredient used.
+      - name: ingredientId
+        sql: ingredient_id
+        type: number
+        description: Identifier for the ingredient used.
+
+      - name: dateId
+        sql: date_id
+        type: number
+        description: Identifier for the date when the machine was used.
+
+      - name: timeId
+        sql: time_id
+        type: number
+        description: Identifier for the time when the machine was used.
+
+      - name: durationMinutes
+        sql: duration_minutes
+        type: number
+        description: Duration of the usage session in minutes.
+
+      - name: machineLoad
+        sql: machine_load
+        type: number
+        description: Actual weight of the load in the machine.
+
+      - name: satisfactionLevel
+        sql: satisfaction_level
+        type: number
+        description: Satisfaction level of the usage session (1-5).
+
+      - name: ingredientUsed
+        sql: ingredient_used
+        type: number
+        description: 0 if no ingredient used, 1 if ingredient used.
+
+      - name: useCount
+        sql: use_count
+        type: number
+        description: Always 1, indicating a single usage session.

@@ -1,33 +1,37 @@
 cubes:
   - name: Ingredient
     sql_table: dbo.ingredient
-    data_source: default
-
-    joins: []
+    title: Ingredients
+    description: Dimension of ingredients, joined to the usage fact by ingredient identifier.
 
     dimensions:
-      - name: ingredient_id
+      - name: ingredientId
         sql: ingredient_id
         type: number
         primary_key: true
+        public: false
+        description: Surrogate key identifying an ingredient.
 
-      - name: brand
-        sql: brand
-        type: string
-
-      - name: intensity
-        sql: intensity
-        type: string
-
-      - name: name
+      - name: ingredientName
         sql: name
         type: string
+        description: Full name of the ingredient.
 
-    measures:
-      - name: count
-        type: count
+      - name: ingredientBrand
+        sql: brand
+        type: string
+        description: Brand of the ingredient.
 
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+      - name: ingredientIntensity
+        sql: intensity
+        type: string
+        description: Category of the intensity of the ingredient.
 
+    hierarchies:
+      - name: usageIngredientHierarchy
+        title: Usage Ingredient
+        levels:
+          - ingredientId
+          - ingredientName
+          - ingredientBrand
+          - ingredientIntensity

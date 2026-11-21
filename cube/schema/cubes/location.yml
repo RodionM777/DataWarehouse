@@ -1,33 +1,36 @@
 cubes:
   - name: Location
     sql_table: dbo.location
-    data_source: default
-
-    joins: []
+    title: Locations
+    description: Dimension of locations, joined to the usage fact by location identifier.
 
     dimensions:
-      - name: location_id
+      - name: locationId
         sql: location_id
         type: number
         primary_key: true
+        public: false
+        description: Surrogate key identifying a location.
 
-      - name: district_name
+      - name: districtName
         sql: district_name
         type: string
+        description: District where the laundromat is located.
 
-      - name: postal_code
+      - name: postalCode
         sql: postal_code
         type: string
+        description: Postal Code of the location.
 
-      - name: street_and_building_number
+      - name: streetAndBuildingNumber
         sql: street_and_building_number
         type: string
+        description: Street and Building Number where the laundromat is located.
 
-    measures:
-      - name: count
-        type: count
-
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
-
+    hierarchies:
+      - name: usageLocationHierarchy
+        title: Usage Location
+        levels:
+          - locationId
+          - districtName
+          - postalCode

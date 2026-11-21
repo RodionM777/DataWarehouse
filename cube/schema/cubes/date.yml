@@ -1,49 +1,85 @@
 cubes:
   - name: Date
     sql_table: dbo.date
-    data_source: default
-
-    joins: []
+    title: Dates
+    description: Dimension of dates, joined to the usage fact by date identifier.
 
     dimensions:
-      - name: date_id
+      - name: dateId
         sql: date_id
         type: number
         primary_key: true
-
-      - name: before_holiday
-        sql: before_holiday
-        type: string
-
-      - name: day_of_week
-        sql: day_of_week
-        type: string
-
-      - name: holiday
-        sql: holiday
-        type: string
-
-      - name: month
-        sql: month
-        type: string
-
-      - name: vacation
-        sql: vacation
-        type: string
-
-      - name: working_day
-        sql: working_day
-        type: string
+        public: false
+        description: Surrogate key identifying a date.
 
       - name: date
         sql: date
         type: time
+        description: Calendar date.
 
-    measures:
-      - name: count
-        type: count
+      - name: dateYear
+        sql: year
+        type: number
+        description: Year.
 
-    pre_aggregations:
-      # Pre-aggregation definitions go here.
-      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+      - name: dateMonth
+        sql: month
+        type: string
+        description: Month name.
 
+      - name: dateMonthNo
+        sql: month_no
+        type: number
+        description: Month's numeric value.
+
+      - name: dateDayOfWeek
+        sql: day_of_week
+        type: string
+        description: Day of week.
+
+      - name: dateDayOfWeekNo
+        sql: day_of_week_no
+        type: number
+        description: Weekday's numeric value.
+
+      - name: workingDay
+        sql: working_day
+        type: string
+        description: Working day or day off.
+
+      - name: vacation
+        sql: vacation
+        type: string
+        description: Vacation time characteristics.
+
+      - name: holiday
+        sql: holiday
+        type: string
+        description: Type of holiday.
+
+      - name: beforeHoliday
+        sql: before_holiday
+        type: string
+        description: Characteristics of the day before a holiday.
+
+    hierarchies:
+      - name: usageDateHierarchy
+        title: Usage Date
+        levels:
+          - dateYear
+          - dateMonth
+          - date
+      - name: usageDayOfWeekHierarchy
+        title: Usage Date
+        levels:
+          - dateYear
+          - dateMonth
+          - dateDayOfWeek
+          - date
+      - name: usageWorkingDateHierarchy
+        title: Usage Date
+        levels:
+          - dateYear
+          - dateMonth
+          - workingDay
+          - date
