@@ -41,7 +41,6 @@ cubes:
       - name: usageMachineHierarchy
         title: Usage Machine
         levels:
-          - machineId
           - machineSerial
           - machineBrand
           - machineModel

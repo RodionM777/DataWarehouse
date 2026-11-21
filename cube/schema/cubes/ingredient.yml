@@ -31,7 +31,5 @@ cubes:
       - name: usageIngredientHierarchy
         title: Usage Ingredient
         levels:
-          - ingredientId
-          - ingredientName
           - ingredientBrand
-          - ingredientIntensity
+          - ingredientName

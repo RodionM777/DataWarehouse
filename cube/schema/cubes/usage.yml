@@ -8,27 +8,27 @@ cubes:
     joins:
       - name: Machine
         relationship: many_to_one
-        sql: "{CUBE}.machine_id = {Machine.machine_id}"
+        sql: "{CUBE}.machine_id = {Machine.machineId}"
 
       - name: Person
         relationship: many_to_one
-        sql: "{CUBE}.person_id = {Person.person_id}"
+        sql: "{CUBE}.person_id = {Person.personId}"
 
       - name: Location
         relationship: many_to_one
-        sql: "{CUBE}.location_id = {Location.location_id}"
+        sql: "{CUBE}.location_id = {Location.locationId}"
 
       - name: Ingredient
         relationship: many_to_one
-        sql: "{CUBE}.ingredient_id = {Ingredient.ingredient_id}"
+        sql: "{CUBE}.ingredient_id = {Ingredient.ingredientId}"
 
       - name: Date
         relationship: many_to_one
-        sql: "{CUBE}.date_id = {Date.date_id}"
+        sql: "{CUBE}.date_id = {Date.dateId}"
 
       - name: Time
         relationship: many_to_one
-        sql: "{CUBE}.time_id = {Time.time_id}"
+        sql: "{CUBE}.time_id = {Time.timeId}"
 
     measures:
       - name: usageCount
