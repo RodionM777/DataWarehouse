@@ -30,7 +30,7 @@ services:
       - CUBEJS_SCHEMA_PATH=model
       - CUBEJS_DB_SSL=false
     volumes:
-      - ./cube/schema:/cube/conf/model
+      - ./cube/schema:/cube/conf/model:Z
     depends_on:
       - mssql
     networks:
