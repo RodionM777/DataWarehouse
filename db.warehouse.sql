@@ -63,17 +63,9 @@ create table "time" -- (Dimension Table) -- One tuple describes one hour (indepe
     primary key (time_id)
 )
 
-create table "junk" -- (Dimension Table) -- The tuples correspond to all possible combinations of values for Metric Categories
-(
-    junk_id bigint identity(1, 1),  -- (%s, PK): Junk identifier
-    satisfaction_description varchar(max), -- (%s): Textual Review of Service by Customer
-    duration_band varchar(20) not null, -- (%s): Duration Band. Allowed values: ('-19', '20-39', '40-59', '60-79', '80-99', '100-119', '120-').
-    machine_load_category varchar(20) not null, -- (%s) Weight Category. Allowed values: ('-2', '2-4', '5-7', '8-10', '10-').
-    primary key (junk_id)
-)
-
 create table "usage" -- (Fact Table) -- One tuple describes one fact of machine usage. (The definition of fact is described in detail in Dimension Model).
 (
+    usage_id bigint identity (1, 1), -- (%s, PK): Usage Identifier
     machine_id bigint not null, -- (%s, FK): Machine
     person_id bigint not null, -- (%s, FK): Person
     date_id bigint not null, -- (%s, FK): Start Date
@@ -85,8 +77,7 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     satisfaction_level int not null, -- (%s): Allowed values: (1-5).
     ingredient_used bit not null, -- (%s) 0 if ingredient_id is null else 1
     use_count int not null default 1, -- (%s) always 1
-    junk_id bigint not null, -- (%s, FK): Junk
-    primary key (machine_id, person_id, date_id, time_id, location_id, ingredient_id, junk_id),
+    primary key (usage_id),
     constraint usage_time_id
         foreign key (time_id) references "time" on update no action on delete no action,
     constraint usage_date_id
@@ -98,7 +89,5 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     constraint usage_person_id
         foreign key (person_id) references "person" on update no action on delete no action,
     constraint usage_location_id
-        foreign key (location_id) references "location" on update no action on delete no action,
-    constraint usage_junk_id
-        foreign key (junk_id) references "junk" on update no action on delete no action
+        foreign key (location_id) references "location" on update no action on delete no action
 );
