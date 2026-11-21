@@ -92,7 +92,7 @@ create table "usage" -- (Fact Table) -- One tuple describes one fact of machine 
     machine_id bigint not null, -- (%s, FK): Machine
     person_id bigint not null, -- (%s, FK): Person
     date_id bigint not null, -- (%s, FK): Start Date
-    use_date datetime2 unique not null,
+    use_date datetime2 not null,
     time_id bigint not null, -- (%s, FK): Start Time
     duration_minutes int not null, -- (%s): Length of machine cycle in minutes
     ingredient_id bigint, -- (%s, FK): Ingredient

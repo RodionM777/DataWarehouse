@@ -1,0 +1,33 @@
+cubes:
+  - name: Location
+    sql_table: dbo.location
+    data_source: default
+
+    joins: []
+
+    dimensions:
+      - name: location_id
+        sql: location_id
+        type: number
+        primary_key: true
+
+      - name: district_name
+        sql: district_name
+        type: string
+
+      - name: postal_code
+        sql: postal_code
+        type: string
+
+      - name: street_and_building_number
+        sql: street_and_building_number
+        type: string
+
+    measures:
+      - name: count
+        type: count
+
+    pre_aggregations:
+      # Pre-aggregation definitions go here.
+      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+

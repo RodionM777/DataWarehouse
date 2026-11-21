@@ -1,0 +1,25 @@
+cubes:
+  - name: Time
+    sql_table: dbo.time
+    data_source: default
+
+    joins: []
+
+    dimensions:
+      - name: time_id
+        sql: time_id
+        type: number
+        primary_key: true
+
+      - name: time_of_day
+        sql: time_of_day
+        type: string
+
+    measures:
+      - name: count
+        type: count
+
+    pre_aggregations:
+      # Pre-aggregation definitions go here.
+      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+

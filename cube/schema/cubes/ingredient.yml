@@ -1,0 +1,33 @@
+cubes:
+  - name: Ingredient
+    sql_table: dbo.ingredient
+    data_source: default
+
+    joins: []
+
+    dimensions:
+      - name: ingredient_id
+        sql: ingredient_id
+        type: number
+        primary_key: true
+
+      - name: brand
+        sql: brand
+        type: string
+
+      - name: intensity
+        sql: intensity
+        type: string
+
+      - name: name
+        sql: name
+        type: string
+
+    measures:
+      - name: count
+        type: count
+
+    pre_aggregations:
+      # Pre-aggregation definitions go here.
+      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+

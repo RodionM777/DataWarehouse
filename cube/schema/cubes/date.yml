@@ -1,0 +1,49 @@
+cubes:
+  - name: Date
+    sql_table: dbo.date
+    data_source: default
+
+    joins: []
+
+    dimensions:
+      - name: date_id
+        sql: date_id
+        type: number
+        primary_key: true
+
+      - name: before_holiday
+        sql: before_holiday
+        type: string
+
+      - name: day_of_week
+        sql: day_of_week
+        type: string
+
+      - name: holiday
+        sql: holiday
+        type: string
+
+      - name: month
+        sql: month
+        type: string
+
+      - name: vacation
+        sql: vacation
+        type: string
+
+      - name: working_day
+        sql: working_day
+        type: string
+
+      - name: date
+        sql: date
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+    pre_aggregations:
+      # Pre-aggregation definitions go here.
+      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+

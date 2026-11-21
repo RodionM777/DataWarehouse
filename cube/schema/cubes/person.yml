@@ -1,0 +1,33 @@
+cubes:
+  - name: Person
+    sql_table: dbo.person
+    data_source: default
+
+    joins: []
+
+    dimensions:
+      - name: person_id
+        sql: person_id
+        type: number
+        primary_key: true
+
+      - name: is_current
+        sql: is_current
+        type: string
+
+      - name: name
+        sql: name
+        type: string
+
+      - name: surname
+        sql: surname
+        type: string
+
+    measures:
+      - name: count
+        type: count
+
+    pre_aggregations:
+      # Pre-aggregation definitions go here.
+      # Learn more in the documentation: https://docs.cube.dev/docs/pre-aggregations/getting-started-pre-aggregations
+

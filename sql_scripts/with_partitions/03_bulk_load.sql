@@ -160,11 +160,12 @@ SELECT name, LEFT(name, CHARINDEX(' ', name, 1)), REPLACE(intensity, CHAR(13), '
 FROM #ingredient;
 
 -- Insert data into usage table
-INSERT INTO usage (machine_id, person_id, date_id, time_id, duration_minutes, ingredient_id, location_id, machine_load,
+INSERT INTO usage (machine_id, person_id, date_id, use_date, time_id, duration_minutes, ingredient_id, location_id, machine_load,
                    satisfaction_level, ingredient_used, use_count)
 SELECT #usage.machine_id,
        person_id,
        "date".date_id,
+       #usage.start_datetime,
        "time".time_id,
        DATEDIFF(
                MINUTE,
