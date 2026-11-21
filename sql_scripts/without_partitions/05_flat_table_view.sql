@@ -1,150 +1,81 @@
--- ===================== Flat table =====================
-
-DROP TABLE IF EXISTS dbo.flat_table;
-GO
-
-CREATE TABLE dbo.flat_table (
-    usage_id              BIGINT           NOT NULL,
-    duration_minutes      INT              NOT NULL,
-    machine_load          FLOAT            NOT NULL,
-    satisfaction_level    INT              NOT NULL,
-    ingredient_used       BIT              NOT NULL,
-    use_count             INT              NOT NULL,
-
-    pid                   BIGINT           NOT NULL,
-    name                  VARCHAR(255)     NOT NULL,
-    surname               VARCHAR(255)     NOT NULL,
-    is_current            BIT              NOT NULL,
-
-    machine_serial        VARCHAR(127)     NOT NULL,
-    brand                 VARCHAR(127)     NOT NULL,
-    model                 VARCHAR(127)     NOT NULL,
-    type                  VARCHAR(127)     NOT NULL,
-    max_load              DECIMAL(10, 2)   NOT NULL,
-    machine_load_category VARCHAR(10)      NOT NULL,
-
-    ingredient_name       VARCHAR(MAX)     NOT NULL,
-    ingredient_brand      VARCHAR(MAX)     NOT NULL,
-    ingredient_intensity  VARCHAR(255)     NOT NULL,
-    ingredient_used_label VARCHAR(3)       NOT NULL,
-
-    district_name         VARCHAR(255)     NOT NULL,
-    postal_code           VARCHAR(127)     NOT NULL,
-    street_and_building_number VARCHAR(MAX) NOT NULL,
-
-    usage_date            DATE             NOT NULL,
-    usage_date_year       INT              NOT NULL,
-    usage_date_month      VARCHAR(10)      NOT NULL,
-    usage_day_of_week     VARCHAR(10)      NOT NULL,
-    working_day           VARCHAR(20)      NOT NULL,
-    vacation              VARCHAR(30)      NOT NULL,
-    holiday               VARCHAR(50)      NOT NULL,
-    before_holiday        VARCHAR(67)      NOT NULL,
-
-    time_of_day           VARCHAR(30)      NOT NULL,
-    usage_hour            INT              NOT NULL,
-
-    duration_band         VARCHAR(10)      NOT NULL,
-    satisfaction_category VARCHAR(20)      NOT NULL
-);
-GO
-
--- ===================== Descriptions =====================
-EXEC dbo.SetDesc N'FLAT_TABLE', NULL, N'Semantic layer table (One Big Table). One row describes one equipment usage fact with denormalized person, machine, ingredient, location, date, and time attributes.';
-
--- Fact
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_id',              N'Usage Identifier (PK).';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'duration_minutes',      N'Length of the machine cycle in minutes.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'machine_load',          N'Actual weight of the load in the machine.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'satisfaction_level',    N'Allowed values from 1 to 5.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ingredient_used',       N'0 if ingredient_id is null else 1.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'use_count',             N'Always 1.';
-
--- Person
-EXEC dbo.SetDesc N'FLAT_TABLE', N'pid',                   N'Person Identification Number (Business Key).';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'name',                  N'Name of the User.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'surname',               N'Surname of the User.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'is_current',            N'1 if information is current, otherwise 0.';
-
--- Machine
-EXEC dbo.SetDesc N'FLAT_TABLE', N'machine_serial',        N'Unique machine model serial number (Business Key).';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'brand',                 N'Brand of the machine.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'model',                 N'Model of the machine.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'type',                  N'Type of the machine.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'max_load',              N'Maximum load the machine can take in kilograms.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'machine_load_category', N'Binned values for machine load category.';
-
--- Ingredient
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ingredient_name',       N'Full name of the ingredient (Business Key).';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ingredient_brand',      N'Brand of the ingredient.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ingredient_intensity',  N'Category of the intensity of the ingredient.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'ingredient_used_label', N'Label indicating whether the ingredient was used (Yes/No).';
-
--- Location
-EXEC dbo.SetDesc N'FLAT_TABLE', N'district_name',         N'District where the laundromat is located.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'postal_code',           N'Postal Code of the location where the laundromat is located.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'street_and_building_number', N'Street and Building Number where the laundromat is located.';
-
--- Date
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_date',            N'Calendar date of usage.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_date_year',       N'Year of usage.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_date_month',      N'Month name of usage.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_day_of_week',     N'Day of week of usage.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'working_day',           N'Whether the usage day is a working day or a day off.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'vacation',              N'Vacation time characteristics of the usage day.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'holiday',               N'Type of holiday on the usage day.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'before_holiday',        N'Which holiday is the day after the usage day.';
-
--- Time
-EXEC dbo.SetDesc N'FLAT_TABLE', N'time_of_day',           N'Time of day of usage.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'usage_hour',            N'Hour of the usage (0-23).';
-
--- Derived Fields
-EXEC dbo.SetDesc N'FLAT_TABLE', N'duration_band',         N'Binned values for the duration of the machine cycle.';
-EXEC dbo.SetDesc N'FLAT_TABLE', N'satisfaction_category', N'Derived qualitative dimension mapping numeric satisfaction_level into Dissatisfied (1-2), Neutral (3), and Satisfied (4-5).';
-GO
-
--- ===================== Load the flat table from the view =====================
-
-INSERT INTO dbo.flat_table (
-    usage_id, duration_minutes, machine_load, satisfaction_level, ingredient_used, use_count,
-    pid, name, surname, is_current,
-    machine_serial, brand, model, type, max_load, machine_load_category,
-    ingredient_name, ingredient_brand, ingredient_intensity, ingredient_used_label,
-    district_name, postal_code, street_and_building_number,
-    usage_date, usage_date_year, usage_date_month, usage_day_of_week, working_day, vacation, holiday, before_holiday,
-    time_of_day, usage_hour,
-    duration_band, satisfaction_category
-)
+CREATE OR ALTER VIEW FlatTable
+AS
 SELECT
-    usage_id, duration_minutes, machine_load, satisfaction_level, ingredient_used, use_count,
-    pid, name, surname, is_current,
-    machine_serial, brand, model, type, max_load, machine_load_category,
-    ingredient_name, ingredient_brand, ingredient_intensity, ingredient_used_label,
-    district_name, postal_code, street_and_building_number,
-    usage_date, usage_date_year, usage_date_month, usage_day_of_week, working_day, vacation, holiday, before_holiday,
-    time_of_day, usage_hour,
-    duration_band, satisfaction_category
-FROM
-FlatTable
-GO
+    -- Fact
+    u.usage_id,
+    u.duration_minutes,
+    u.machine_load,
+    u.satisfaction_level,
+    u.ingredient_used,
+    u.use_count,
 
--- ===================== Test query: first 20 rows of the flat table =====================
+    -- Person
+    p.pid,
+    p.name,
+    p.surname,
+    p.is_current,
 
-SELECT * FROM dbo.flat_table ORDER BY usage_date, usage_id;
-GO
+    -- Machine
+    m.machine_serial,
+    m.brand,
+    m.model,
+    m.type,
+    m.max_load,
+    CASE
+        WHEN u.machine_load BETWEEN 0 AND 2 THEN '-2'
+        WHEN u.machine_load BETWEEN 2 AND 4 THEN '2-4'
+        WHEN u.machine_load BETWEEN 4 AND 7 THEN '4-7'
+        WHEN u.machine_load BETWEEN 7 AND 10 THEN '7-10'
+        WHEN u.machine_load > 10 THEN '10-'
+    END AS machine_load_category,
 
--- ===================== Check: table and column descriptions =====================
+    -- Ingredient
+    i.name AS ingredient_name,
+    i.brand AS ingredient_brand,
+    i.intensity AS ingredient_intensity,
+    CASE WHEN i.ingredient_id IS NOT NULL THEN 'Yes' ELSE 'No' END AS ingredient_used_label,
 
-SELECT
-    o.name                  AS ObjectName,
-    c.name                  AS ColumnName,
-    CAST(ep.value AS NVARCHAR(3750)) AS Description
-FROM sys.extended_properties AS ep
-JOIN sys.objects AS o ON o.object_id = ep.major_id
-LEFT JOIN sys.columns AS c ON c.object_id = ep.major_id AND c.column_id = ep.minor_id
-WHERE ep.class = 1
-  AND ep.name = N'MS_Description'
-  AND ep.major_id = OBJECT_ID(N'dbo.flat_table')
-ORDER BY ep.minor_id;
+    -- Location
+    l.district_name,
+    l.postal_code,
+    l.street_and_building_number,
+
+    -- Date
+    d.date AS usage_date,
+    d.year AS usage_date_year,
+    d.month AS usage_date_month,
+    d.day_of_week AS usage_day_of_week,
+    d.working_day,
+    d.vacation,
+    d.holiday,
+    d.before_holiday,
+
+    -- Time
+    t.time_of_day,
+    t.hour AS usage_hour,
+
+    -- Duration Band (assuming a calculation or predefined values)
+    CASE
+        WHEN u.duration_minutes BETWEEN 0 AND 19 THEN '-19'
+        WHEN u.duration_minutes BETWEEN 20 AND 39 THEN '20-39'
+        WHEN u.duration_minutes BETWEEN 40 AND 59 THEN '40-59'
+        WHEN u.duration_minutes BETWEEN 60 AND 79 THEN '60-79'
+        WHEN u.duration_minutes BETWEEN 80 AND 99 THEN '80-99'
+        WHEN u.duration_minutes BETWEEN 100 AND 119 THEN '100-119'
+        WHEN u.duration_minutes >= 120 THEN '120-'
+    END AS duration_band,
+
+    -- Satisfaction Category
+    CASE
+        WHEN u.satisfaction_level BETWEEN 1 AND 2 THEN 'Dissatisfied (1-2)'
+        WHEN u.satisfaction_level = 3 THEN 'Neutral (3)'
+        WHEN u.satisfaction_level BETWEEN 4 AND 5 THEN 'Satisfied (4-5)'
+    END AS satisfaction_category
+FROM dbo.usage AS u
+JOIN dbo.person AS p ON p.person_id = u.person_id
+JOIN dbo.machine AS m ON m.machine_id = u.machine_id
+JOIN dbo.ingredient AS i ON i.ingredient_id = u.ingredient_id
+JOIN dbo.location AS l ON l.location_id = u.location_id
+JOIN dbo.date AS d ON d.date_id = u.date_id
+JOIN dbo.time AS t ON t.time_id = u.time_id;
 GO
