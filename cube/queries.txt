@@ -1,0 +1,69 @@
+# Query 1: Compare total equipment utilization time of current vs. previous month between different machine types
+{
+  "measures": ["Usage.totalDuration"],
+  "dimensions": ["Machine.machineType", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Date.dateYear": "asc", "Date.dateMonthNo": "asc", "Machine.machineType": "asc" }
+}
+
+# Query 2: Compare the most frequently used machine manufacturer this month with the previous month
+{
+  "measures": ["Usage.usageCount"],
+  "dimensions": ["Machine.machineBrand", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Date.dateYear": "desc", "Date.dateMonthNo": "desc", "Usage.usageCount": "desc" }
+}
+
+# Query 3: Locations with highest average satisfaction this month and how many usages they had
+{
+  "measures": ["Usage.averageSatisfaction", "Usage.usageCount"],
+  "dimensions": ["Location.districtName", "Location.streetAndBuildingNumber", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Usage.averageSatisfaction": "desc" }
+}
+
+# Query 4: Compare machine types with highest average utilization time between districts, between this and previous month
+{
+  "measures": ["Usage.averageDuration"],
+  "dimensions": ["Location.districtName", "Machine.machineType", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Usage.averageDuration": "desc" }
+}
+
+# Query 5: Compare the locations with the highest machine utilization time between this and previous month
+{
+  "measures": ["Usage.totalDuration"],
+  "dimensions": ["Location.locationId", "Location.districtName", "Location.streetAndBuildingNumber", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Usage.totalDuration": "desc" }
+}
+
+# Query 7: Compare number of cases customer utilized specific ingredient intensity category between this and previous month
+{
+  "measures": ["Usage.usageCount"],
+  "dimensions": ["Ingredient.ingredientIntensity", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Date.dateYear": "asc", "Date.dateMonthNo": "asc", "Ingredient.ingredientIntensity": "asc" }
+}
+
+# Query 8: Compare average usage duration of machines between load weight categories
+{
+  "measures": ["Usage.averageDuration"],
+  "dimensions": ["Machine.machineType", "Usage.machineLoadCategory"],
+  "order": { "Machine.machineType": "asc", "Usage.machineLoadCategory": "asc" }
+}
+
+# Query 9: Compare most frequently consumed ingredient intensity category in districts between this and previous month
+{
+  "measures": ["Usage.usageCount"],
+  "dimensions": ["Location.districtName", "Ingredient.ingredientIntensity", "Date.dateYear", "Date.dateMonthNo", "Date.dateMonth"],
+  "order": { "Usage.usageCount": "desc" }
+}
+
+# Query 10: Compare average customer satisfaction when chemical ingredients are used and aren't used
+{
+  "measures": ["Usage.averageSatisfaction", "Usage.usageCount"],
+  "dimensions": ["Usage.ingredientUsed"],
+  "order": { "Usage.ingredientUsed": "desc" }
+}
+
+# Query 11: Average satisfaction level per machine type and load weight
+{
+  "measures": ["Usage.averageSatisfaction", "Usage.usageCount"],
+  "dimensions": ["Machine.machineType", "Usage.machineLoadCategory"],
+  "order": { "Machine.machineType": "asc", "Usage.machineLoadCategory": "asc" }
+}

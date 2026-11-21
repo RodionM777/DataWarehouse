@@ -46,6 +46,12 @@ cubes:
         format: number_2
         description: Average duration of each usage session.
 
+      - name: averageSatisfaction
+        sql: "1.0 * SUM(satisfaction_level) / NULLIF({usageCount}, 0)"
+        type: number
+        format: number_2
+        description: Average duration of each usage session.
+
       - name: maxLoad
         sql: MAX(machine_load)
         type: max
