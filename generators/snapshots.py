@@ -9,6 +9,7 @@ import numpy as np
 import datetime as dt
 from openpyxl import Workbook
 from typing import Any
+import shutil
 
 def make_ingredients(filename) -> tuple[int, Any]:
     with open(filename, encoding='utf-8') as f:
@@ -308,6 +309,11 @@ def main():
     print(f"Generated T2 Expanded Facts ({t2_count} rows)...")
 
     print("Data generation complete successfully!")
+
+    print("Copying Input Files...")
+    shutil.copy("../input/ingredients.csv", "../output/ingredients.csv")
+    shutil.copy("../input/DATE.csv", "../output/DATE.csv")
+    shutil.copy("../input/TIME.csv", "../output/TIME.csv")
 
 if __name__ == '__main__':
     main()
