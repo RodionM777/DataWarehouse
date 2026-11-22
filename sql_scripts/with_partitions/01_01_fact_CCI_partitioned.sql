@@ -11,6 +11,6 @@ IF NOT EXISTS (
 BEGIN
     CREATE CLUSTERED COLUMNSTORE INDEX CCI_MACHINE_USAGE
         ON dbo.usage
-        ON PS_MACHINE_USAGE_UseDate (use_date);
+        ON PS_MACHINE_USAGE_UseDate (usage_date);
 END;
 GO

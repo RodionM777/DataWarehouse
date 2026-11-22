@@ -46,7 +46,7 @@ CREATE TABLE dbo.flat_table (
 
     duration_band         VARCHAR(10)      NOT NULL,
     satisfaction_category VARCHAR(20)      NOT NULL
-);
+) ON PS_MACHINE_USAGE_UseDate (usage_date);
 GO
 
 -- ===================== Descriptions =====================
