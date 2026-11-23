@@ -131,20 +131,61 @@ cubes:
         type: number
         description: Duration of the usage session in minutes.
 
+      - name: durationBand
+        sql: |
+          CASE
+            WHEN duration_minutes BETWEEN 0 AND 19 THEN '-19'
+            WHEN duration_minutes BETWEEN 20 AND 39 THEN '20-39'
+            WHEN duration_minutes BETWEEN 40 AND 59 THEN '40-59'
+            WHEN duration_minutes BETWEEN 60 AND 79 THEN '60-79'
+            WHEN duration_minutes BETWEEN 80 AND 99 THEN '80-99'
+            WHEN duration_minutes BETWEEN 100 AND 119 THEN '100-119'
+            WHEN duration_minutes >= 120 THEN '120-'
+          END
+        type: string
+        description: Binned values for the duration of the machine cycle.
+
       - name: machineLoad
         sql: machine_load
         type: number
         description: Actual weight of the load in the machine.
+
+      - name: machineLoadCategory
+        sql: |
+          CASE
+            WHEN machine_load BETWEEN 0 AND 2 THEN '-2'
+            WHEN machine_load BETWEEN 2 AND 4 THEN '2-4'
+            WHEN machine_load BETWEEN 4 AND 7 THEN '4-7'
+            WHEN machine_load BETWEEN 7 AND 10 THEN '7-10'
+            WHEN machine_load > 10 THEN '10-'
+          END
+        type: string
+        description: Binned values for machine load category.
 
       - name: satisfactionLevel
         sql: satisfaction_level
         type: number
         description: Satisfaction level of the usage session (1-5).
 
+      - name: satisfactionCategory
+        sql: |
+          CASE
+            WHEN u.satisfaction_level BETWEEN 1 AND 2 THEN 'Dissatisfied (1-2)'
+            WHEN u.satisfaction_level = 3 THEN 'Neutral (3)'
+            WHEN u.satisfaction_level BETWEEN 4 AND 5 THEN 'Satisfied (4-5)'
+          END AS satisfaction_category
+        type: string
+        description: Derived qualitative dimension mapping numeric satisfaction_level into Dissatisfied (1-2), Neutral (3), and Satisfied (4-5).
+
       - name: ingredientUsed
         sql: ingredient_used
         type: number
         description: 0 if no ingredient used, 1 if ingredient used.
+
+      - name: ingredientUsedLabel
+        sql: CASE WHEN i.ingredient_id IS NOT NULL THEN 'Yes' ELSE 'No' END
+        type: string
+        description: Label indicating whether the ingredient was used (Yes/No).
 
       - name: useCount
         sql: use_count
