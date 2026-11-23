@@ -27,6 +27,15 @@ create table #machine
         foreign key (location_id) references #location on update no action on delete no action
 );
 
+create table #machine_spec
+(
+    machine_serial varchar(127) not null,
+    manufacturer_brand varchar(127) not null,
+    precise_appliance_model varchar(127) not null,
+    appliance_model varchar(127) not null,
+    max_load_capacity decimal(10, 2) not null
+);
+
 create table #ingredient
 (
     ingredient_id bigint identity (1, 1),
@@ -99,6 +108,10 @@ bulk insert #machine
     from '/mssql-files/T2_machine.csv'
     with (fieldterminator = ',', firstrow = 2, rowterminator = '0x0a', tablock);
 
+bulk insert #machine_spec
+    from '/mssql-files/ceo_excel_sheet2.csv'
+    with (fieldterminator = ',', firstrow = 2, rowterminator = '0x0a', tablock);
+
 bulk insert #ingredient
     from '/mssql-files/ingredients.csv'
     with (fieldterminator = ',', firstrow = 2, rowterminator = '0x0a', tablock);
@@ -151,8 +164,9 @@ SET IDENTITY_INSERT location OFF;
 
 -- Insert data into machine table
 INSERT INTO machine (machine_serial, brand, model, type, max_load)
-SELECT machine_serial, 'Brand', 'Model', 'Dryer', 0 -- Placeholder values, update these with actual data
-FROM #machine;
+SELECT #machine.machine_serial, manufacturer_brand, precise_appliance_model, appliance_model, max_load_capacity
+FROM #machine
+INNER JOIN #machine_spec ms on #machine.machine_serial = ms.machine_serial;
 
 -- Insert data into ingredient table
 INSERT INTO ingredient (name, brand, intensity)
