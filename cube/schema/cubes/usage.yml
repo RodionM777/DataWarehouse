@@ -52,16 +52,6 @@ cubes:
         format: number_2
         description: Average duration of each usage session.
 
-      - name: maxLoad
-        sql: MAX(machine_load)
-        type: max
-        description: Maximum load across all usage sessions.
-
-      - name: minLoad
-        sql: MIN(machine_load)
-        type: min
-        description: Minimum load across all usage sessions.
-
       - name: averageLoad
         sql: "1.0 * SUM(machine_load) / NULLIF({usageCount}, 0)"
         type: number
@@ -87,6 +77,44 @@ cubes:
         type: number
         format: percent_2
         description: Share of usage sessions with ingredients used.
+
+      - name: highSatisfactionCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.satisfaction_level >= 4"
+        description: Number of usage sessions with satisfaction level 4 or 5.
+
+      - name: highSatisfactionRate
+        sql: "1.0 * {highSatisfactionCount} / NULLIF({usageCount}, 0)"
+        type: number
+        format: percent_2
+        description: Share of usage sessions with satisfaction level 4 or 5.
+
+      - name: lowSatisfactionCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.satisfaction_level <= 2"
+        description: Number of usage sessions with satisfaction level 1 or 2.
+
+      - name: lowSatisfactionRate
+        sql: "1.0 * {lowSatisfactionCount} / NULLIF({usageCount}, 0)"
+        type: number
+        format: percent_2
+        description: Share of usage sessions with satisfaction level 1 or 2.
+
+      - name: uniqueLocationCount
+        sql: location_id
+        type: count_distinct
+        description: Number of unique locations in the selected context.
+
+      - name: averageSessionsPerLocation
+        sql: "1.0 * {usageCount} / NULLIF({uniqueLocationCount}, 0)"
+        type: number
+        format: number_2
+        description: Average number of usage sessions per unique location.
+
 
     dimensions:
       - name: factKey
