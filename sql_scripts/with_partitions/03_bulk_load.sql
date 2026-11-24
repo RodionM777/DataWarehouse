@@ -152,7 +152,7 @@ FROM #StageTime;
 
 -- Insert data into person table
 INSERT INTO person (pid, name, surname, is_current)
-SELECT person_id, name, surname, 1 -- Assuming all current data for now
+SELECT person_id, name, REPLACE(surname, CHAR(13), ''), 1 -- Assuming all current data for now
 FROM #person;
 
 -- Insert data into location table
