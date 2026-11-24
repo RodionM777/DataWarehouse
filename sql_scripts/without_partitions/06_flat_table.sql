@@ -23,9 +23,9 @@ CREATE TABLE dbo.flat_table (
     max_load              DECIMAL(10, 2)   NOT NULL,
     machine_load_category VARCHAR(10)      NOT NULL,
 
-    ingredient_name       VARCHAR(MAX)     NOT NULL,
-    ingredient_brand      VARCHAR(MAX)     NOT NULL,
-    ingredient_intensity  VARCHAR(255)     NOT NULL,
+    ingredient_name       VARCHAR(MAX)     ,
+    ingredient_brand      VARCHAR(MAX)     ,
+    ingredient_intensity  VARCHAR(255)     ,
     ingredient_used_label VARCHAR(3)       NOT NULL,
 
     district_name         VARCHAR(255)     NOT NULL,
