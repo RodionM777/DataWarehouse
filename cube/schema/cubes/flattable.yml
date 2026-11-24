@@ -1,0 +1,338 @@
+cubes:
+  - name: FlatTable
+    sql_table: dbo.flat_table
+    title: Flat Table Cube
+    description: A single cube containing all columns from the flat table with all dimensions and hierarchies.
+
+    dimensions:
+      # Fact
+      - name: usageId
+        sql: usage_id
+        type: number
+        primary_key: true
+        public: false
+        description: Usage Identifier (PK).
+
+      - name: durationMinutes
+        sql: duration_minutes
+        type: number
+        description: Length of the machine cycle in minutes.
+
+      - name: machineLoad
+        sql: machine_load
+        type: number
+        description: Actual weight of the load in the machine.
+
+      - name: satisfactionLevel
+        sql: satisfaction_level
+        type: number
+        description: Allowed values from 1 to 5.
+
+      - name: ingredientUsed
+        sql: ingredient_used
+        type: boolean
+        description: 0 if ingredient_id is null else 1.
+
+      - name: useCount
+        sql: use_count
+        type: number
+        description: Always 1.
+
+      # Person
+      - name: pid
+        sql: pid
+        type: number
+        description: Person Identification Number (Business Key).
+
+      - name: name
+        sql: name
+        type: string
+        description: Name of the User.
+
+      - name: surname
+        sql: surname
+        type: string
+        description: Surname of the User.
+
+      - name: isCurrent
+        sql: is_current
+        type: boolean
+        description: 1 if information is current, otherwise 0.
+
+      # Machine
+      - name: machineSerial
+        sql: machine_serial
+        type: string
+        description: Unique machine model serial number (Business Key).
+
+      - name: brand
+        sql: brand
+        type: string
+        description: Brand of the machine.
+
+      - name: model
+        sql: model
+        type: string
+        description: Model of the machine.
+
+      - name: type
+        sql: type
+        type: string
+        description: Type of the machine.
+
+      - name: maxLoad
+        sql: max_load
+        type: number
+        description: Maximum load the machine can take in kilograms.
+
+      - name: machineLoadCategory
+        sql: machine_load_category
+        type: string
+        description: Binned values for machine load category.
+
+      # Ingredient
+      - name: ingredientName
+        sql: ingredient_name
+        type: string
+        description: Full name of the ingredient (Business Key).
+
+      - name: ingredientBrand
+        sql: ingredient_brand
+        type: string
+        description: Brand of the ingredient.
+
+      - name: ingredientIntensity
+        sql: ingredient_intensity
+        type: string
+        description: Category of the intensity of the ingredient.
+
+      - name: ingredientUsedLabel
+        sql: ingredient_used_label
+        type: string
+        description: Label indicating whether the ingredient was used (Yes/No).
+
+      # Location
+      - name: districtName
+        sql: district_name
+        type: string
+        description: District where the laundromat is located.
+
+      - name: postalCode
+        sql: postal_code
+        type: string
+        description: Postal Code of the location where the laundromat is located.
+
+      - name: streetAndBuildingNumber
+        sql: street_and_building_number
+        type: string
+        description: Street and Building Number where the laundromat is located.
+
+      # Date
+      - name: usageDate
+        sql: usage_date
+        type: time
+        description: Calendar date of usage.
+
+      - name: usageDateYear
+        sql: usage_date_year
+        type: number
+        description: Year of usage.
+
+      - name: usageDateMonth
+        sql: usage_date_month
+        type: string
+        description: Month name of usage.
+
+      - name: usageDayOfWeek
+        sql: usage_day_of_week
+        type: string
+        description: Day of week of usage.
+
+      - name: workingDay
+        sql: working_day
+        type: string
+        description: Whether the usage day is a working day or a day off.
+
+      - name: vacation
+        sql: vacation
+        type: string
+        description: Vacation time characteristics of the usage day.
+
+      - name: holiday
+        sql: holiday
+        type: string
+        description: Type of holiday on the usage day.
+
+      - name: beforeHoliday
+        sql: before_holiday
+        type: string
+        description: Which holiday is the day after the usage day.
+
+      # Time
+      - name: timeOfDay
+        sql: time_of_day
+        type: string
+        description: Time of day of usage.
+
+      - name: usageHour
+        sql: usage_hour
+        type: number
+        description: Hour of the usage (0-23).
+
+      # Derived Fields
+      - name: durationBand
+        sql: duration_band
+        type: string
+        description: Binned values for the duration of the machine cycle.
+
+      - name: satisfactionCategory
+        sql: satisfaction_category
+        type: string
+        description: Derived qualitative dimension mapping numeric satisfaction_level into Dissatisfied (1-2), Neutral (3), and Satisfied (4-5).
+
+    hierarchies:
+      # Usage Time Hierarchy
+      - name: usageTimeHierarchy
+        title: Usage Time
+        levels:
+          - timeOfDay
+          - usageHour
+
+      # Usage Ingredient Hierarchy
+      - name: usageIngredientHierarchy
+        title: Usage Ingredient
+        levels:
+          - ingredientBrand
+          - ingredientName
+
+      # Usage Location Hierarchy
+      - name: usageLocationHierarchy
+        title: Usage Location
+        levels:
+          - districtName
+          - postalCode
+
+      # Usage Date Hierarchy
+      - name: usageDateHierarchy
+        title: Usage Date
+        levels:
+          - usageDateYear
+          - usageDateMonth
+          - usageDate
+
+      # Usage Day of Week Hierarchy
+      - name: usageDayOfWeekHierarchy
+        title: Usage Day of Week
+        levels:
+          - usageDateYear
+          - usageDateMonth
+          - usageDayOfWeek
+          - usageDate
+
+      # Usage Working Date Hierarchy
+      - name: usageWorkingDateHierarchy
+        title: Usage Working Date
+        levels:
+          - usageDateYear
+          - usageDateMonth
+          - workingDay
+          - usageDate
+    measures:
+      - name: usageCount
+        type: count
+        description: Number of usage fact rows in the selected context.
+
+      - name: totalDuration
+        sql: duration_minutes
+        type: sum
+        description: Total duration of all usage sessions in minutes.
+
+      - name: averageDuration
+        sql: "1.0 * {totalDuration} / NULLIF({usageCount}, 0)"
+        type: number
+        format: number_2
+        description: Average duration of each usage session.
+
+      - name: averageSatisfaction
+        sql: "1.0 * SUM(satisfaction_level) / NULLIF({usageCount}, 0)"
+        type: number
+        format: number_2
+        description: Average satisfaction level of each usage session.
+
+      - name: averageLoad
+        sql: "1.0 * SUM(machine_load) / NULLIF({usageCount}, 0)"
+        type: number
+        format: number_2
+        description: Average load across all usage sessions.
+
+      - name: ingredientUsageCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.ingredient_id IS NOT NULL"
+        description: Number of usage sessions with ingredients used.
+
+      - name: noIngredientUsageCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.ingredient_id IS NULL"
+        description: Number of usage sessions with no ingredients used.
+
+      - name: ingredientUsageRatio
+        sql: "1.0 * {ingredientUsageCount} / NULLIF({usageCount}, 0)"
+        type: number
+        format: percent_2
+        description: Share of usage sessions with ingredients used.
+
+      - name: highSatisfactionCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.satisfaction_level >= 4"
+        description: Number of usage sessions with satisfaction level 4 or 5.
+
+      - name: highSatisfactionRate
+        sql: "1.0 * {highSatisfactionCount} / NULLIF({usageCount}, 0)"
+        type: number
+        format: percent_2
+        description: Share of usage sessions with satisfaction level 4 or 5.
+
+      - name: lowSatisfactionCount
+        sql: usage_id
+        type: count_distinct
+        filters:
+          - sql: "{CUBE}.satisfaction_level <= 2"
+        description: Number of usage sessions with satisfaction level 1 or 2.
+
+      - name: lowSatisfactionRate
+        sql: "1.0 * {lowSatisfactionCount} / NULLIF({usageCount}, 0)"
+        type: number
+        format: percent_2
+        description: Share of usage sessions with satisfaction level 1 or 2.
+
+      - name: uniqueLocationCount
+        sql: location_id
+        type: count_distinct
+        description: Number of unique locations in the selected context.
+
+      - name: averageSessionsPerLocation
+        sql: "1.0 * {usageCount} / NULLIF({uniqueLocationCount}, 0)"
+        type: number
+        format: number_2
+        description: Average number of usage sessions per unique location.
+
+      - name: maxDuration
+        sql: duration_minutes
+        type: max
+        description: Maximum duration of a usage session.
+
+      - name: minDuration
+        sql: duration_minutes
+        type: min
+        description: Minimum duration of a usage session.
+
+      - name: totalLoad
+        sql: machine_load
+        type: sum
+        description: Total load across all usage sessions.
