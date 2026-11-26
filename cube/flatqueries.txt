@@ -1,0 +1,69 @@
+# Query 1: Compare the total equipment utilization time of the current month with the utilization time of the previous month, between different machines.
+{
+  "measures": ["FlatTable.totalDuration"],
+  "dimensions": ["FlatTable.machineType", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.usageDateYear": "asc", "FlatTable.usageDateMonth": "asc", "FlatTable.machineType": "asc" }
+}
+
+# Query 2: Compare the most frequently used machine manufacturer this month with the previous month.
+{
+  "measures": ["FlatTable.usageCount"],
+  "dimensions": ["FlatTable.machineBrand", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.usageDateYear": "desc", "FlatTable.usageDateMonth": "desc", "FlatTable.usageCount": "desc" }
+}
+
+# Query 3: What are the locations with the highest average satisfaction this month, and how many usages did they have?
+{
+  "measures": ["FlatTable.averageSatisfaction", "FlatTable.usageCount"],
+  "dimensions": ["FlatTable.districtName", "FlatTable.streetAndBuildingNumber", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.averageSatisfaction": "desc" }
+}
+
+# Query 4: Compare machine types with the highest average utilization time, between districts, between this and previous month.
+{
+  "measures": ["FlatTable.averageDuration"],
+  "dimensions": ["FlatTable.districtName", "FlatTable.machineType", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.averageDuration": "desc" }
+}
+
+# Query 5: Compare the locations with the highest machine utilization time, between this and previous month.
+{
+  "measures": ["FlatTable.totalDuration"],
+  "dimensions": ["FlatTable.districtName", "FlatTable.streetAndBuildingNumber", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.totalDuration": "desc" }
+}
+
+# Query 7: Compare the number of cases the customer utilized specific ingredient intensity category, between this and previous month.
+{
+  "measures": ["FlatTable.usageCount"],
+  "dimensions": ["FlatTable.ingredientIntensity", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.usageDateYear": "asc", "FlatTable.usageDateMonth": "asc", "FlatTable.ingredientIntensity": "asc" }
+}
+
+# Query 8: Compare the average usage duration of different machines between load weight categories (<2kg light, 2-5kg medium, >5kg heavy).
+{
+  "measures": ["FlatTable.averageDuration"],
+  "dimensions": ["FlatTable.machineType", "FlatTable.machineLoadCategory"],
+  "order": { "FlatTable.machineType": "asc", "FlatTable.machineLoadCategory": "asc" }
+}
+
+# Query 9: Compare the most frequently consumed ingredient intensity category in districts, between this and previous month.
+{
+  "measures": ["FlatTable.usageCount"],
+  "dimensions": ["FlatTable.districtName", "FlatTable.ingredientIntensity", "FlatTable.usageDateYear", "FlatTable.usageDateMonth"],
+  "order": { "FlatTable.usageCount": "desc" }
+}
+
+# Query 10: Compare average customer satisfaction between each ingredient intensity category.
+{
+  "measures": ["FlatTable.averageSatisfaction", "FlatTable.usageCount"],
+  "dimensions": ["FlatTable.ingredientIntensity"],
+  "order": { "FlatTable.ingredientIntensity": "desc" }
+}
+
+# Query 11: What is the average satisfaction level per machine type and load weight category?
+{
+  "measures": ["FlatTable.averageSatisfaction", "FlatTable.usageCount"],
+  "dimensions": ["FlatTable.machineType", "FlatTable.machineLoadCategory"],
+  "order": { "FlatTable.machineType": "asc", "FlatTable.machineLoadCategory": "asc" }
+}

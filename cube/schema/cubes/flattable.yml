@@ -65,22 +65,22 @@ cubes:
         type: string
         description: Unique machine model serial number (Business Key).
 
-      - name: brand
+      - name: machineBrand
         sql: brand
         type: string
         description: Brand of the machine.
 
-      - name: model
+      - name: machineModel
         sql: model
         type: string
         description: Model of the machine.
 
-      - name: type
+      - name: machineType
         sql: type
         type: string
         description: Type of the machine.
 
-      - name: maxLoad
+      - name: machineMaxLoad
         sql: max_load
         type: number
         description: Maximum load the machine can take in kilograms.

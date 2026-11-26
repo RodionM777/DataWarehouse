@@ -12,8 +12,8 @@ create table #location
 (
     location_id bigint identity(1, 1),
     district_name varchar(255) not null,
-    postal_code varchar(127) not null,
     street_and_building_number varchar(max) not null,
+    postal_code varchar(127) not null,
     primary key (location_id)
 );
 
