@@ -10,7 +10,7 @@ import argparse
 
 from utils.utils import DW_DB, Server, add_connection_args, main_wrapper, step, EtlError, SQL_DIR, SOURCE_DB
 
-CLEANING = SQL_DIR / "clean_data"
+CLEANING = SQL_DIR / "clean_sources"
 
 
 def main():
