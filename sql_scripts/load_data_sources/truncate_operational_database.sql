@@ -1,0 +1,14 @@
+use Operational;
+
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+
+BEGIN TRANSACTION
+DELETE FROM satisfaction
+DELETE FROM usage
+DELETE FROM ingredient
+DELETE FROM machine
+DELETE FROM location
+DELETE FROM person
+COMMIT TRANSACTION;
+
