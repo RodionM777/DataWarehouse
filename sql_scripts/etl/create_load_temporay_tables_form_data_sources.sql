@@ -1,17 +1,19 @@
-drop table dbo.temp_LaundryLocation
-go
+-- Helper function for little‑endian decoding (included once per session)
+CREATE OR ALTER FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos INT, @n INT)
+RETURNS BIGINT
+AS
+BEGIN
+    DECLARE @v BIGINT = 0, @k INT = @n;
+    WHILE @k > 0
+    BEGIN
+        SET @v = @v * 256 + CAST(SUBSTRING(@b, @pos + @k - 1, 1) AS INT);
+        SET @k -= 1;
+    END;
+    RETURN @v;
+END;
+GO;
 
-drop table dbo.temp_MachineSpec
-go
-
-drop table dbo.temp_XlsxCell
-go
-
-drop table dbo.temp_XlsxEntry
-go
-
-drop table dbo.temp_XlsxString
-go
+drop table if exists dbo.temp_XlsxCell, dbo.temp_XlsxEntry, dbo.temp_XlsxString
 
 -- Create temporary tables for the new workbook structure
 IF OBJECT_ID('dbo.temp_LaundryLocation') IS NULL BEGIN
@@ -50,23 +52,6 @@ IF @eocd = 0 THROW 50020, 'The workbook is not a valid XLSX (zip directory not f
 DECLARE @entries INT = dbo.temp_LittleEndian(@xlsx, @eocd + 10, 2);
 DECLARE @cd INT = dbo.temp_LittleEndian(@xlsx, @eocd + 16, 4) + 1;
 
--- Helper function for little‑endian decoding (included once per session)
--- IF OBJECT_ID('dbo.temp_LittleEndian') IS NULL
--- BEGIN
---     CREATE FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos INT, @n INT)
---     RETURNS BIGINT
---     AS
---     BEGIN
---         DECLARE @v BIGINT = 0, @k INT = @n;
---         WHILE @k > 0
---         BEGIN
---             SET @v = @v * 256 + CAST(SUBSTRING(@b, @pos + @k - 1, 1) AS INT);
---             SET @k -= 1;
---         END;
---         RETURN @v;
---     END;
--- END;
-
 -- Temporary table for extracted entries
 IF OBJECT_ID('dbo.temp_XlsxEntry') IS NULL BEGIN
 CREATE TABLE dbo.temp_XlsxEntry (Name VARCHAR(200) PRIMARY KEY, Xml XML NULL);
@@ -88,11 +73,6 @@ BEGIN
             SET @bin = DECOMPRESS(0x1F8B08000000000000FF + SUBSTRING(@xlsx, @data, @comp) + SUBSTRING(@xlsx, @cd + 16, 4) + SUBSTRING(@xlsx, @cd + 24, 4));
         ELSE
             SET @bin = SUBSTRING(@xlsx, @data, @comp);
-
---         SET @txt = CAST(CAST(@bin AS VARCHAR(MAX)) COLLATE Latin1_General_100_CI_AS_SC_UTF8 AS NVARCHAR(MAX));
---         SET @txt = SUBSTRING(@txt, CHARINDEX(N'?>', @txt) + 2, LEN(@txt));
---         SELECT @txt;
---         INSERT dbo.temp_XlsxEntry (Name, Xml) VALUES (@name, CAST(@txt AS XML));
 
         SET @txt = CAST(CAST(@bin AS VARCHAR(MAX)) COLLATE Latin1_General_100_CI_AS_SC_UTF8 AS NVARCHAR(MAX));
         DECLARE @pos INT = CHARINDEX(N'?>', @txt);
@@ -166,9 +146,3 @@ FROM dbo.temp_XlsxCell
 WHERE Sheet = @sheetMachine AND RowNo > 1
 GROUP BY RowNo
 HAVING MAX(CASE ColNo WHEN 1 THEN Val END) IS NOT NULL;
-
--- Clean up helper tables if temporary tables are not needed afterward
--- IF '$(KeepTemporary)' = '0'
--- BEGIN
---     DROP TABLE IF EXISTS dbo.temp_XlsxCell, dbo.temp_XlsxString, dbo.temp_XlsxEntry;
--- END;
