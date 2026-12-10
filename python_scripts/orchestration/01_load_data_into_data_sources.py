@@ -12,31 +12,32 @@ already exist. A file that fails (e.g. it is loaded twice) is rolled back comple
 """
 import argparse
 
-from utils.utils import EtlError, ETL_DIR, ROOT, SOURCE_CONTAINER, Server, add_connection_args, main_wrapper, step
+from utils.utils import EtlError, ETL_DIR, ROOT, Server, add_connection_args, main_wrapper, step, SOURCE_DB, SQL_DIR
 
-SOURCES = ROOT / "data sources"
-
+SOURCES = ROOT / "output"
+SOURCES_SQL = SQL_DIR / "load_data_sources"
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("files", nargs="+", metavar="FILE", help="full name of a file in 'data sources' to load, e.g. 1.BillMaster.sql")
-    add_connection_args(ap, source=True)
+    ap.add_argument("snapshot", metavar="SNAPSHOT", help="snapshot of data to load")
+    ap.add_argument("--create", action="store_true", help="whether or not to create the database", default=False)
+    add_connection_args(ap)
     a = ap.parse_args()
 
     def run():
-        for name in a.files:
-            f = SOURCES / name
-            if f.name != name or not name.lower().endswith(".billmaster.sql") or not f.is_file():
-                raise EtlError(f"'{name}' is not a BillMaster dump in {SOURCES} (type the full file name, e.g. 1.BillMaster.sql)")
-        server = Server(a.source_container, a.sa_password)
-        step(f"Data source BillMaster ({a.source_container}): {', '.join(a.files)}")
+        if not a.snapshot.startswith("T"):
+            raise EtlError(f"'{a.snapshot}' is not a valid snapshot dump in {SOURCES} (type the snapshot name as 'T0')")
+        server = Server(a.dw_container, a.sa_password)
+        step(f"Data source BillMaster ({a.dw_container}): Snapshot: {a.snapshot}")
         server.check()
-        if server.query("SELECT CASE WHEN DB_ID('BillMaster') IS NULL THEN 0 ELSE 1 END") != "1":
-            raise EtlError("The database BillMaster does not exist in the source container "
-                           "(create it first with 'data sources/BillMaster-schema.sql').")
-        sql = ETL_DIR / "load_data_into_datasources" / "load_database_billmaster.sql"
-        for name in a.files:
-            server.run_file(sql, "BillMaster", {"SourceFile": f"/dw_data/sources/{name}"}, show=True, title=f"load {name}")
+        if server.query(f"SELECT CASE WHEN DB_ID('{SOURCE_DB}') IS NULL THEN 0 ELSE 1 END") != "1":
+            raise EtlError(f"The database {SOURCE_DB} does not exist in the source container "
+                           "(create it first with 'load_data_sources/create_operational_database.sql') or (rerun with --create).")
+        # sql = ETL_DIR / "load_data_into_datasources" / "load_database_billmaster.sql"
+        if a.create:
+            server.run_file(SOURCES_SQL / "create_operational_database.sql", SOURCE_DB, {"snapshot": a.snapshot}, show=True, title=f"load {a.snapshot}")
+
+        server.run_file(SOURCES_SQL / "load_operational_database.sql", SOURCE_DB, {"snapshot": a.snapshot}, show=True, title=f"load {a.snapshot}")
 
     main_wrapper(run)
 
