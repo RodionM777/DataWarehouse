@@ -37,10 +37,12 @@ SOURCES = ROOT / "output"
 
 # name: (file, database, group, title, shows the output)
 STEPS = {
-    # Extract data from BillMaster and load temporary tables
+    # Extract data from UseMain and load temporary tables
     "extract": ("create_load_temporary_tables_from_data_sources.sql", DW_DB, "extract", "CEO xlsx -> temporary tables temp_*", True),
     # Disable constraints/indexes for dimensions before loading
     "disable_dimensions": ("disable_constraints.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
+    "disable_nonclustered": ("disable_nonclustered_indexes.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
+
     # Load dimension tables
     "load_date": ("create_load_date_dimension.sql", DW_DB, "dimensions", "dimension DATE", True),
     "load_time": ("create_load_time_dimension.sql", DW_DB, "dimensions", "dimension TIME", True),
@@ -51,7 +53,10 @@ STEPS = {
     # Enable constraints/indexes for dimensions after loading
     "enable_dimensions": ("enable_constraints.sql", DW_DB, "dimensions", "enable and validate the constraints of the dimensions", False),
     # Load fact tables
+    "disable_foreign_keys": ("disable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
     "load_usage": ("load_uage_fact.sql", DW_DB, "facts", "fact USAGE", True),
+    "enable_foreign_keys": ("enable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
+    "enable_nonclustered": ("enable_nonclustered_indexes.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
     # Load the flat view into physical table
     "flat_table": ("load_flat_table.sql", DW_DB, "flat", "physical FLAT_TABLE", True),
     # Drop temporary tables
