@@ -102,28 +102,9 @@ class Etl:
         return (f"(SELECT Place, IssueDate, PaymentDate FROM BILLSRC.BillMaster.dbo.Bill "
                 f"WHERE CAST(IssueDate AS DATE) BETWEEN '{self.a.date_from}' AND '{self.a.date_to}')")
 
-    def reference_present(self, name):
-        q = self.dw.query
-        if q("SELECT COUNT(*) FROM sys.servers WHERE name = N'BILLSRC'") != "1":
-            return False                      # the script itself stops with a message telling to run link_source
-        bills = self.period_bills()
-        if name == "time":
-            return q("SELECT COUNT(*) FROM dbo.[TIME]", DW_DB) == "24"
-        if name == "date":
-            r = q("SELECT ISNULL(CAST(DATEDIFF(DAY, DATEFROMPARTS(MIN(YEAR(IssueDate)),1,1), DATEFROMPARTS(MAX(YEAR(PaymentDate)),12,31)) + 1 AS VARCHAR(10)), '0') "
-                  "+ ',' + CAST((SELECT COUNT(*) FROM dbo.[DATE] d WHERE d.[Date] BETWEEN DATEFROMPARTS(MIN(YEAR(IssueDate)),1,1) AND DATEFROMPARTS(MAX(YEAR(PaymentDate)),12,31)) AS VARCHAR(10)) "
-                  f"FROM {bills} b", DW_DB)
-            need, have = (int(x) for x in r.split(","))
-            return need == have
-        return False
-
     def run_step(self, name):
         f, db, group, title, show = STEPS[name]
         a = self.a
-        if name in ("time", "date") and not a.force_reference and name != "extract":
-            if self.reference_present(name):
-                print(f"  --  {title}: already complete, skipped (use --force-reference to run it anyway)")
-                return
         # every script gets the same variables (a script uses only the ones it needs)
         variables = {"FromDate": a.date_from, "ToDate": a.date_to, "CeoPart": a.ceo, "SourceDir": "/mssql-files",
                      "KeepTemporary": 1 if a.keep_temporary_tables else 0,
@@ -167,7 +148,6 @@ def main():
     ap.add_argument("--skip", nargs="+", metavar="STEP", help="steps / groups left out")
     ap.add_argument("--keep_temporary_tables", "--keep-temporary-tables", dest="keep_temporary_tables", action="store_true",
                     help="do not drop the temporary tables temp_* of BookstoreDW after the ETL (for inspection)")
-    ap.add_argument("--force-reference", action="store_true", help="run TIME / DATE / JUNK even if they are complete")
     ap.add_argument("--list-steps", action="store_true", help="print the steps and exit")
     add_connection_args(ap)
     ap.add_argument('extras', nargs=argparse.REMAINDER)
