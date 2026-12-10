@@ -8,7 +8,10 @@ BEGIN TRY
     FROM Operational.dbo.person AS o
     WHERE NOT EXISTS (
         SELECT 1 FROM person p
-                 WHERE o.name = p.name AND o.surname = p.surname AND p.is_current = 1
+                 WHERE p.pid = o.person_id
+                   AND o.name = p.name
+                   AND o.surname = p.surname
+                   AND p.is_current = 1
     )
     SET @n = @@ROWCOUNT;
 

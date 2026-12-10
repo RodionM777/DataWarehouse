@@ -42,7 +42,7 @@ BEGIN TRY
         FROM Operational.dbo.usage s
             JOIN machine m ON m.machine_id = s.machine_id
             JOIN Operational.dbo.machine om ON om.machine_id = s.machine_id
-            JOIN dbo.person p ON p.person_id = s.person_id AND p.is_current = 1
+            JOIN dbo.person p ON p.pid = s.person_id AND p.is_current = 1
             JOIN dbo.date d ON d.date = CAST(s.start_datetime AS DATE)
             JOIN dbo.time t ON t.hour = DATEPART(HOUR, s.start_datetime)
             LEFT JOIN dbo.ingredient i ON i.ingredient_id = s.ingredient_id
