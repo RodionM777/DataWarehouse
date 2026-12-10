@@ -45,8 +45,7 @@ def main():
     )
     add_connection_args(ap)
     ap.add_argument('extras', nargs=argparse.REMAINDER)
-    # ... existing code that added --run-etl ...
-    args = ap.parse_args()
+    args, unknown_args = ap.parse_known_args()
 
     # Validate mutually exclusive options
     if args.with_partitions and args.without_partitions:
@@ -74,8 +73,11 @@ def main():
             else "without_partitions"
         )
 
-        for file in sorted(creation_script_dir.glob("*.sql")):
-            dw.run_file(creation_script_dir / file, DW_DB, {}, show=True, title=f"Creating DW [{creation_script_dir}]")
+        for i, file in enumerate(sorted(creation_script_dir.glob("*.sql"))):
+            if "bulk" in file.name:
+                continue
+            db = "master" if i == 0 else DW_DB
+            dw.run_file(creation_script_dir / file, db, {}, show=True, title=f"Creating DW [{creation_script_dir}]")
 
     for script in sorted((ETL_DIR / 'orchestration').glob("*.py")):
         if script.name[:2] in exclude:
@@ -93,7 +95,7 @@ def main():
         # ------------------------------------------------------------------
         print(f"\n=== Running {script.name} ===")
         result = subprocess.run(
-            [sys.executable, str(script), *script_args, *args.extras],
+            [sys.executable, str(script), *script_args, *unknown_args, *args.extras],
             check=True,
             text=True,
             capture_output=False,

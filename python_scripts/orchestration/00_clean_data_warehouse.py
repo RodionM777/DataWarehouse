@@ -7,6 +7,8 @@ Docker and the container with the warehouse must already be running; nothing is 
     python etl_process_scripts/orchestration/00_clean_data_warehouse.py
 """
 import argparse
+import warnings
+from logging import warning
 
 from utils.utils import DW_DB, Server, add_connection_args, main_wrapper, step, EtlError, SQL_DIR
 
@@ -17,14 +19,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_connection_args(ap)
     ap.add_argument('extras', nargs=argparse.REMAINDER)
-    a = ap.parse_args()
+    a, _ = ap.parse_known_args()
 
     def run():
         dw = Server(a.dw_container, a.sa_password)
         step(f"Cleaning the data warehouse ({a.dw_container}: {DW_DB})")
         dw.check()
         if dw.query(f"SELECT CASE WHEN DB_ID('{DW_DB}') IS NULL THEN 0 ELSE 1 END") != "1":
-            raise EtlError(f"The database {DW_DB} does not exist - the warehouse must be created before the ETL.")
+            warnings.warn(f"The database {DW_DB} does not exist - the warehouse must be created before the ETL.")
+            return
         dw.run_file(CLEANING / "clean_data_warehouse_data.sql", DW_DB, show=True, title="remove the data from all tables")
 
     main_wrapper(run)

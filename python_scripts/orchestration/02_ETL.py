@@ -42,6 +42,8 @@ STEPS = {
     # Disable constraints/indexes for dimensions before loading
     "disable_dimensions": ("disable_constraints.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
     # Load dimension tables
+    "load_date": ("create_load_date_dimension.sql", DW_DB, "dimensions", "dimension DATE", True),
+    "load_time": ("create_load_time_dimension.sql", DW_DB, "dimensions", "dimension TIME", True),
     "load_ingredient": ("load_ingredient_dimension.sql", DW_DB, "dimensions", "dimension INGREDIENT", True),
     "load_location": ("load_location_dimension.sql", DW_DB, "dimensions", "dimension LOCATION", True),
     "load_machine": ("load_machine_dimension.sql", DW_DB, "dimensions", "dimension MACHINE", True),
@@ -169,7 +171,7 @@ def main():
     ap.add_argument("--list-steps", action="store_true", help="print the steps and exit")
     add_connection_args(ap)
     ap.add_argument('extras', nargs=argparse.REMAINDER)
-    a = ap.parse_args()
+    a, _ = ap.parse_known_args()
     if a.list_steps:
         list_steps()
         return

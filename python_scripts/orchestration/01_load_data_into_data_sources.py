@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--create", action="store_true", help="whether or not to create the database", default=False)
     add_connection_args(ap)
     ap.add_argument('extras', nargs=argparse.REMAINDER)
-    a = ap.parse_args()
+    a, _ = ap.parse_known_args()
 
     def run():
         if not a.snapshot.startswith("T"):
@@ -31,12 +31,12 @@ def main():
         server = Server(a.dw_container, a.sa_password)
         step(f"Data source BillMaster ({a.dw_container}): Snapshot: {a.snapshot}")
         server.check()
-        if server.query(f"SELECT CASE WHEN DB_ID('{SOURCE_DB}') IS NULL THEN 0 ELSE 1 END") != "1":
+        if server.query(f"SELECT CASE WHEN DB_ID('{SOURCE_DB}') IS NULL THEN 0 ELSE 1 END") != "1" and not a.create:
             raise EtlError(f"The database {SOURCE_DB} does not exist in the source container "
                            "(create it first with 'load_data_sources/create_operational_database.sql') or (rerun with --create).")
         # sql = ETL_DIR / "load_data_into_datasources" / "load_database_billmaster.sql"
         if a.create:
-            server.run_file(SOURCES_SQL / "create_operational_database.sql", SOURCE_DB, {"snapshot": a.snapshot}, show=True, title=f"load {a.snapshot}")
+            server.run_file(SOURCES_SQL / "create_operational_database.sql", "master", {"snapshot": a.snapshot}, show=True, title=f"load {a.snapshot}")
 
         server.run_file(SOURCES_SQL / "load_operational_database.sql", SOURCE_DB, {"snapshot": a.snapshot}, show=True, title=f"load {a.snapshot}")
 
