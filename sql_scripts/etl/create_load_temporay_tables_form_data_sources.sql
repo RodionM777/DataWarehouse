@@ -18,19 +18,19 @@ drop table if exists dbo.temp_XlsxCell, dbo.temp_XlsxEntry, dbo.temp_XlsxString
 -- Create temporary tables for the new workbook structure
 IF OBJECT_ID('dbo.temp_LaundryLocation') IS NULL BEGIN
 CREATE TABLE dbo.temp_LaundryLocation (
-    LocationId   INT NOT NULL PRIMARY KEY,
-    DistrictName VARCHAR(100) NOT NULL,
-    StreetAddress VARCHAR(200) NOT NULL,
-    PostalCode   VARCHAR(20) NOT NULL
+    location_id   INT NOT NULL PRIMARY KEY,
+    district_name VARCHAR(100) NOT NULL,
+    street_address VARCHAR(200) NOT NULL,
+    postal_code   VARCHAR(20) NOT NULL
 ); END;
 
 IF OBJECT_ID('dbo.temp_MachineSpec') IS NULL BEGIN
 CREATE TABLE dbo.temp_MachineSpec (
-    MachineSerial    VARCHAR(50) NOT NULL PRIMARY KEY,
-    Brand            VARCHAR(100) NOT NULL,
-    PreciseModel     VARCHAR(200) NOT NULL,
-    ApplianceModel   VARCHAR(100) NOT NULL,
-    MaxLoadKg        FLOAT NOT NULL
+    machine_serial    VARCHAR(50) NOT NULL PRIMARY KEY,
+    brand            VARCHAR(100) NOT NULL,
+    precise_model     VARCHAR(200) NOT NULL,
+    appliance_model   VARCHAR(100) NOT NULL,
+    max_load_kg        FLOAT NOT NULL
 ); END;
 
 -- Read the workbook as a binary blob
@@ -125,7 +125,7 @@ IF @sheetLocation IS NULL OR @sheetMachine IS NULL
     THROW 50021, 'Could not locate the required sheets by header text.', 1;
 
 -- Load the location data (Sheet 1)
-INSERT dbo.temp_LaundryLocation (LocationId, DistrictName, StreetAddress, PostalCode)
+INSERT dbo.temp_LaundryLocation (location_id, district_name, street_address, postal_code)
 SELECT TRY_CONVERT(INT, MAX(CASE ColNo WHEN 1 THEN Val END)),
        LTRIM(RTRIM(MAX(CASE ColNo WHEN 2 THEN Val END))),
        LTRIM(RTRIM(MAX(CASE ColNo WHEN 3 THEN Val END))),
@@ -136,7 +136,7 @@ GROUP BY RowNo
 HAVING MAX(CASE ColNo WHEN 1 THEN Val END) IS NOT NULL;
 
 -- Load the machine specs (Sheet 2)
-INSERT dbo.temp_MachineSpec (MachineSerial, Brand, PreciseModel, ApplianceModel, MaxLoadKg)
+INSERT dbo.temp_MachineSpec (machine_serial, brand, precise_model, appliance_model, max_load_kg)
 SELECT LTRIM(RTRIM(MAX(CASE ColNo WHEN 1 THEN Val END))),
        LTRIM(RTRIM(MAX(CASE ColNo WHEN 2 THEN Val END))),
        LTRIM(RTRIM(MAX(CASE ColNo WHEN 3 THEN Val END))),
