@@ -18,7 +18,6 @@ The loaded warehouse is checked by a separate script: 03_verify.py.
 
 Examples:
     python etl_process_scripts/orchestration/02_etl.py                                   # everything, all data, last CEO export
-    python etl_process_scripts/orchestration/02_etl.py --from 2011-01-01 --to 2012-12-31 --ceo 1
     python etl_process_scripts/orchestration/02_etl.py --ceo 2 --from 2013-01-01          # a later period with the newer CEO workbook (SCD2)
     python etl_process_scripts/orchestration/02_etl.py --steps extract dimensions         # only up to the dimensions
     python etl_process_scripts/orchestration/02_etl.py --steps link_source extract load_bookstore load_seller   # custom steps, run in this order
@@ -102,16 +101,11 @@ class Etl:
         self.a = a
         self.dw = Server(a.dw_container, a.sa_password)
 
-    # ---- reference dimensions: only when they are not complete yet (read from BillMaster through the linked server)
-    def period_bills(self):
-        return (f"(SELECT Place, IssueDate, PaymentDate FROM BILLSRC.BillMaster.dbo.Bill "
-                f"WHERE CAST(IssueDate AS DATE) BETWEEN '{self.a.date_from}' AND '{self.a.date_to}')")
-
     def run_step(self, name):
         f, db, group, title, show = STEPS[name]
         a = self.a
         # every script gets the same variables (a script uses only the ones it needs)
-        variables = {"FromDate": a.date_from, "ToDate": a.date_to, "CeoPart": a.ceo, "SourceDir": "/mssql-files",
+        variables = {"CeoPart": a.ceo, "SourceDir": "/mssql-files",
                      "KeepTemporary": 1 if a.keep_temporary_tables else 0,
                      "SourceUser": "sa", "SourcePassword": a.sa_password}
         self.dw.run_file(E / f, db, variables, show=show, title=f"{title}  [{f}]")
@@ -125,8 +119,6 @@ class Etl:
         steps = [s for s in steps if s not in skip]
         if not steps:
             raise EtlError("No steps to run.")
-        if a.date_from > a.date_to:
-            raise EtlError("--from is later than --to")
         ceo = available_ceo()
         a.ceo = ceo[-1]
 
@@ -147,8 +139,6 @@ class Etl:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--from", dest="date_from", type=parse_date, default=date(1900, 1, 1), help="extract bills issued from this date (yyyy-mm-dd)")
-    ap.add_argument("--to", dest="date_to", type=parse_date, default=date(9999, 12, 31), help="extract bills issued up to this date (inclusive)")
     ap.add_argument("--steps", nargs="+", metavar="STEP", help="run only these steps / groups, in the given order (default: all, in the default order)")
     ap.add_argument("--skip", nargs="+", metavar="STEP", help="steps / groups left out")
     ap.add_argument("--keep_temporary_tables", "--keep-temporary-tables", dest="keep_temporary_tables", action="store_true",
