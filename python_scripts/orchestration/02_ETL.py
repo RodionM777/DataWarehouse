@@ -168,6 +168,7 @@ def main():
     ap.add_argument("--force-reference", action="store_true", help="run TIME / DATE / JUNK even if they are complete")
     ap.add_argument("--list-steps", action="store_true", help="print the steps and exit")
     add_connection_args(ap)
+    ap.add_argument('extras', nargs=argparse.REMAINDER)
     a = ap.parse_args()
     if a.list_steps:
         list_steps()

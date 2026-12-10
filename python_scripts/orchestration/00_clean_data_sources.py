@@ -16,6 +16,7 @@ CLEANING = SQL_DIR / "clean_sources"
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_connection_args(ap)
+    ap.add_argument('extras', nargs=argparse.REMAINDER)
     a = ap.parse_args()
 
     def run():

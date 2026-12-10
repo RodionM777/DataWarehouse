@@ -22,6 +22,7 @@ def main():
     ap.add_argument("snapshot", metavar="SNAPSHOT", help="snapshot of data to load")
     ap.add_argument("--create", action="store_true", help="whether or not to create the database", default=False)
     add_connection_args(ap)
+    ap.add_argument('extras', nargs=argparse.REMAINDER)
     a = ap.parse_args()
 
     def run():
