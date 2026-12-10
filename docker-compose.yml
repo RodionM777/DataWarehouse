@@ -9,7 +9,7 @@ services:
     volumes:
       - mssql_data:/var/opt/mssql
       - ./output:/mssql-files:Z
-      - ./sql_scripts/etl/:/mssql-scripts:Z
+      - ./sql_scripts:/mssql-scripts:Z
     ports:
       - "1433:1433"
     networks:

@@ -1,3 +1,10 @@
+IF DB_ID(N'Laundry') IS NULL
+    CREATE DATABASE Laundry;
+GO
+
+USE Laundry;
+GO
+
 create table "person" -- (Dimension Table) -- One tuple describes one user of the laundry network
 (
     person_id bigint identity(1, 1), -- (%s, PK): User Identifier

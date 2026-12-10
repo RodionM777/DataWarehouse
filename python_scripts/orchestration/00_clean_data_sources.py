@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Removes all data from the data warehouse BookstoreDW (the tables, indexes and constraints stay).
+
+Runs data_warehouse_cleaning/clean_data_warehouse_data.sql. Leftover temporary tables (temp_*) of an ETL run with --keep_temporary_tables are dropped as well.
+Docker and the container with the warehouse must already be running; nothing is created or dropped.
+
+    python etl_process_scripts/orchestration/00_clean_data_warehouse.py
+"""
+import argparse
+
+from utils.utils import DW_DB, Server, add_connection_args, main_wrapper, step, EtlError, SQL_DIR, SOURCE_DB
+
+CLEANING = SQL_DIR / "clean_data"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    add_connection_args(ap)
+    a = ap.parse_args()
+
+    def run():
+        dw = Server(a.dw_container, a.sa_password)
+        step(f"Cleaning the data warehouse ({a.dw_container}: {SOURCE_DB})")
+        dw.check()
+        if dw.query(f"SELECT CASE WHEN DB_ID('{SOURCE_DB}') IS NULL THEN 0 ELSE 1 END") != "1":
+            raise EtlError(f"The database {SOURCE_DB} does not exist - the warehouse must be created before the ETL.")
+        dw.run_file(CLEANING / "clean_data_sources_data.sql", SOURCE_DB, show=True, title="remove the data from all tables")
+
+    main_wrapper(run)
+
+
+if __name__ == "__main__":
+    main()

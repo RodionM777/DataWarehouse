@@ -8,9 +8,9 @@ Docker and the container with the warehouse must already be running; nothing is 
 """
 import argparse
 
-from utils.utils import ETL_DIR, DW_DB, Server, add_connection_args, main_wrapper, step, EtlError
+from utils.utils import DW_DB, Server, add_connection_args, main_wrapper, step, EtlError, SQL_DIR
 
-CLEANING = ETL_DIR / "data_warehouse_cleaning"
+CLEANING = SQL_DIR / "clean_sources"
 
 
 def main():

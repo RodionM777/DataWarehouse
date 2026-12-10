@@ -118,7 +118,7 @@ class Etl:
     def run_step(self, name):
         f, db, group, title, show = STEPS[name]
         a = self.a
-        if name in ("time", "date", "junk") and not a.force_reference and name != "extract":
+        if name in ("time", "date") and not a.force_reference and name != "extract":
             if self.reference_present(name):
                 print(f"  --  {title}: already complete, skipped (use --force-reference to run it anyway)")
                 return

@@ -15,6 +15,7 @@ from pathlib import Path
 
 ETL_DIR = Path(__file__).resolve().parent.parent.parent    # the folder with the etl scripts (parent of orchestration/)
 ROOT = ETL_DIR.parent                                      # .../john-book
+SQL_DIR = ROOT / "sql_scripts"
 SQLCMD = "/opt/mssql-tools18/bin/sqlcmd"
 DEFAULT_PASSWORD = os.environ.get("MSSQL_SA_PASSWORD", "P@ssw0rd!")
 
@@ -42,9 +43,9 @@ def add_connection_args(ap, source=False):
 
 def container_path(p) -> str:
     """Host path -> path inside the containers (docker-compose.yml: ./etl_process_scripts -> /dw_data/etl_process_scripts, ./data sources -> /dw_data/sources)."""
-    rel = Path(p).resolve().relative_to(ROOT).as_posix()
-    if rel.startswith("sql_scripts/etl/"):
-        return "/mssql-scripts/" + Path(rel).name
+    rel = Path(p).resolve().relative_to(SQL_DIR).as_posix()
+    if rel.startswith("etl/") or rel.startswith("clean_data_sources/"):
+        return "/mssql-scripts/" + rel
     if rel.startswith("data sources/"):
         return "/dw_data/sources/" + rel[len("data sources/"):]
     raise EtlError(f"Path is outside the folders mounted into the containers: {p} {rel}")
