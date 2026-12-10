@@ -1,14 +1,12 @@
 -- ETL: reference dimension DATE (generated prior to the facts).  Idempotent: only the missing days are added.
---   Every calendar day from 1 Jan of the earliest year to 31 Dec of the latest year found in the extracted bills
---   (IssueDate and PaymentDate of BillMaster.dbo.Bill, read through the linked server BILLSRC; only the bills issued in FromDate..ToDate). Holidays follow the convention of the project's DATE.csv (Polish public
+--   Every calendar day from 1 Jan of the earliest year to 31 Dec of the latest year found in the extracted usages
+--   only the usages done in FromDate..ToDate). Holidays follow the convention of the project's DATE.csv (Polish public
 --   holidays and popular observances; Easter-based dates computed with the Gauss/Meeus Gregorian algorithm).
 USE Operational;
 GO
 
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
-IF NOT EXISTS (SELECT 1 FROM sys.servers WHERE name = N'BILLSRC')
-    THROW 50020, 'The linked server BILLSRC does not exist - run the step link_source (create_link_to_data_source.sql) first.', 1;
 
 DECLARE @From DATE, @To DATE;
 SELECT @From = DATEFROMPARTS(MIN(YEAR(start_datetime)), 1, 1),
