@@ -2,7 +2,7 @@
 --   Every calendar day from 1 Jan of the earliest year to 31 Dec of the latest year found in the extracted usages
 --   only the usages done in FromDate..ToDate). Holidays follow the convention of the project's DATE.csv (Polish public
 --   holidays and popular observances; Easter-based dates computed with the Gauss/Meeus Gregorian algorithm).
-USE Operational;
+USE Laundry;
 GO
 
 SET NOCOUNT ON;
