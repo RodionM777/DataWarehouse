@@ -1,5 +1,8 @@
 -- Helper function for little‑endian decoding (included once per session)
-CREATE OR ALTER FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos67 INT, @n INT)
+DROP FUNCTION IF EXISTS dbo.temp_LittleEndian;
+GO
+
+CREATE FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos67 INT, @n INT)
 RETURNS BIGINT
 AS
 BEGIN
@@ -7,11 +10,11 @@ BEGIN
     WHILE @k > 0
     BEGIN
         SET @v = @v * 256 + CAST(SUBSTRING(@b, @pos67 + @k - 1, 1) AS INT);
-        SET @k -= 1;
+        SET @k = @k - 1;
     END;
     RETURN @v;
 END;
-GO;
+GO
 
 drop table if exists dbo.temp_XlsxCell, dbo.temp_XlsxEntry, dbo.temp_XlsxString
 
@@ -35,7 +38,7 @@ CREATE TABLE dbo.temp_MachineSpec (
 
 -- Read the workbook as a binary blob
 DECLARE @xlsx VARBINARY(MAX);
-SELECT @xlsx = BulkColumn FROM OPENROWSET(BULK '/mssql-files/ceo_excel.xlsx', SINGLE_BLOB) AS f;
+SELECT @xlsx = BulkColumn FROM OPENROWSET(BULK '/mssql-files/$(CeoPart)', SINGLE_BLOB) AS f;
 
 -- Locate the central directory of the ZIP archive
 DECLARE @eocd INT = 0, @p INT = 1, @q INT;
