@@ -1,5 +1,5 @@
 IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = N'Operational')
-BEGIN CREATE DATABASE [Operational]; END
+BEGIN CREATE DATABASE [Operational] COLLATE Latin1_General_100_BIN2_UTF8 END
 GO
 
 -- Switch to the Operational database
