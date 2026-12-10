@@ -23,7 +23,7 @@ bulk insert machine
 
 IF OBJECT_ID(N'dbo.#ingredient') IS NULL
     select * into #ingredient from ingredient WHERE 1 <> 1;
-bulk insert ingredient
+bulk insert #ingredient
     from '/mssql-files/ingredients.csv'
     with (fieldterminator = ',', firstrow = 2, rowterminator = '0x0a', tablock);
 SET IDENTITY_INSERT ingredient ON;
