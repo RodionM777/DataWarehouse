@@ -1,12 +1,12 @@
 -- Helper function for little‑endian decoding (included once per session)
-CREATE OR ALTER FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos INT, @n INT)
+CREATE OR ALTER FUNCTION dbo.temp_LittleEndian (@b VARBINARY(MAX), @pos67 INT, @n INT)
 RETURNS BIGINT
 AS
 BEGIN
     DECLARE @v BIGINT = 0, @k INT = @n;
     WHILE @k > 0
     BEGIN
-        SET @v = @v * 256 + CAST(SUBSTRING(@b, @pos + @k - 1, 1) AS INT);
+        SET @v = @v * 256 + CAST(SUBSTRING(@b, @pos67 + @k - 1, 1) AS INT);
         SET @k -= 1;
     END;
     RETURN @v;
