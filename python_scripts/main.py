@@ -90,9 +90,6 @@ def main():
             "--sa-password", args.sa_password,
         ]
 
-        # ------------------------------------------------------------------
-        # 2b.  Run the script as a separate process
-        # ------------------------------------------------------------------
         print(f"\n=== Running {script.name} ===")
         result = subprocess.run(
             [sys.executable, str(script), *script_args, *unknown_args, *args.extras],
