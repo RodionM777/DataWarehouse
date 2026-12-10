@@ -123,7 +123,6 @@ class Etl:
         a.ceo = ceo[-1]
 
         step(f"ETL -> {DW_DB} ({a.dw_container})   steps: {', '.join(steps)}")
-        print(f"  period {a.date_from} .. {a.date_to},  CEO workbook {a.ceo}")
         self.dw.check()
         if self.dw.query(f"SELECT CASE WHEN DB_ID('{DW_DB}') IS NULL THEN 0 ELSE 1 END") != "1":
             raise EtlError(f"The database {DW_DB} does not exist - the warehouse must be created before the ETL.")
