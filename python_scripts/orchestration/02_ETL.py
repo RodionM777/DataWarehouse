@@ -55,6 +55,7 @@ STEPS = {
     # Load fact tables
     "disable_foreign_keys": ("disable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
     "load_usage": ("load_uage_fact.sql", DW_DB, "facts", "fact USAGE", True),
+    "create_clustered_columnstore": ("create_clustered_columnstore_index_facts.sql", DW_DB, "facts", "fact column store index", False),
     "enable_foreign_keys": ("enable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
     "enable_dimensions_fact": ("enable_constraints_fact.sql", DW_DB, "facts", "enable and validate the constraints of the facts", False),
     "enable_nonclustered_fact": ("enable_nonclustered_indexes_fact.sql", DW_DB, "facts", "disable constraints / nonclustered indexes of the facts", False),

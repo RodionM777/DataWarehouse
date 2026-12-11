@@ -145,6 +145,7 @@ The `sql_scripts` directory is organized by purpose:
 | enable_nonclustered_indexes_dimensions.sql         | disable constraints / nonclustered indexes of the dimensions    |
 | disable_foreign_keys.sql                           | disable foreign keys of the fact table                          |
 | load_uage_fact.sql                                 | load data to fact USAGE accounting for SDL2                     |
+| create_clustered_columnstore_index_facts           | create or reorganize the fact column store index                |
 | enable_foreign_keys.sql                            | enable foreign keys of the fact table                           |
 | enable_constraints_fact.sql                        | enable and validate the constraints of the facts                |
 | enable_nonclustered_indexes_fact.sql               | disable constraints / nonclustered indexes of the facts         |
