@@ -4,7 +4,7 @@
 
 | Item | What you need | Why |
 |------|---------------|-----|
-| **Docker** | `docker‑compose` must be running | Provides the source database (e.g. `mssql-source-db`) and the warehouse (`mssql-db`) containers. |
+| **Docker** | `docker‑compose` must be running | Provides the warehouse (`mssql-db`) container. |
 | **Data files** | Raw CSV/Excel files in `LaundryData/output` (e.g. `ingredients.csv`) | Source data that will be loaded into the source database. |
 | **Python environment** | Python 3.12.0> + `virtualenv` | The orchestration scripts are written in Python. No other package manager is used. |
 
@@ -30,7 +30,7 @@ Run the following to wipe all data (but keep the schema, constraints, indexes an
 
 ```bash
 cd python_scripts
-python main.py --include 00 01
+python main.py --include 00
 ```
 
 The script executes `00_clean_data_warehouse.py` -> `clean_data_warehouse_data.sql` which deletes rows from all tables and resets identity columns.
@@ -42,8 +42,8 @@ Populate it with the CSV/Excel dumps stored in `LaundryData/output`:
 
 ```bash
 cd python_scripts
-python main.py --include 01 T1
-python main.py --include 01 T2
+python main.py --include 01 -- T1
+python main.py --include 01 -- T2
 ```
 
 If you need to recreate the database, add the `--create` flag:
