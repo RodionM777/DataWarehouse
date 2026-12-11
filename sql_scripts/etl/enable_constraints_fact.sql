@@ -8,7 +8,7 @@ SELECT @sql += N'ALTER TABLE ' + QUOTENAME(SCHEMA_NAME(o.schema_id)) + N'.' + QU
 FROM sys.objects AS o
 WHERE o.type = 'U'
   AND SCHEMA_NAME(o.schema_id) = 'dbo'
-  AND o.name IN (N'person', N'location', N'machine', N'ingredient', N'date', N'time', N'usage');
+  AND o.name IN (N'usage');
 
 EXEC (@sql);
 GO

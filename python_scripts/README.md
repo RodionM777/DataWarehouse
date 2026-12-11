@@ -129,3 +129,24 @@ The `sql_scripts` directory is organized by purpose:
 - **etl/** – the core ETL scripts executed by `02_ETL.py`.
 - **load_data_sources/** – scripts that create and populate the source database.
 - **with_partitions/** and **without_partitions/** – optional scripts for partitioned warehouse deployments.
+
+| Script                                             | What it does                                                    |
+|----------------------------------------------------|-----------------------------------------------------------------|
+| create_load_temporary_tables_from_data_sources.sql | CEO xlsx -> temporary tables temp_*                             |
+| disable_constraints.sql                            | disable constraints / nonclustered indexes of the dimensions    |
+| disable_nonclustered_indexes.sql                   | disable constraints / nonclustered indexes of the dimensions    |
+| create_load_date_dimension.sql                     | create and load data to dimension DATE                          |
+| create_load_time_dimension.sql                     | create and load data to dimension TIME                          |
+| load_ingredient_dimension.sql                      | load data to dimension INGREDIENT                               |
+| load_location_dimension.sql                        | load data to dimension LOCATION                                 |
+| load_machine_dimension.sql                         | load data to dimension MACHINE                                  |
+| load_person_dimension.sql                          | load data to dimension PERSON accounting for SDL2               |
+| enable_constraints_dimensions.sql                  | enable and validate the constraints of the dimensions           |
+| enable_nonclustered_indexes_dimensions.sql         | disable constraints / nonclustered indexes of the dimensions    |
+| disable_foreign_keys.sql                           | disable foreign keys of the fact table                          |
+| load_uage_fact.sql                                 | load data to fact USAGE accounting for SDL2                     |
+| enable_foreign_keys.sql                            | enable foreign keys of the fact table                           |
+| enable_constraints_fact.sql                        | enable and validate the constraints of the facts                |
+| enable_nonclustered_indexes_fact.sql               | disable constraints / nonclustered indexes of the facts         |
+| load_flat_table.sql                                | load data to the physical FLAT_TABLE from star schema flat view |
+| delete_temporary_tables.sql                        | drop the remaining temporary tables temp_*                      |

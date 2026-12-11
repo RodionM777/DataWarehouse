@@ -50,12 +50,14 @@ STEPS = {
     "load_machine": ("load_machine_dimension.sql", DW_DB, "dimensions", "dimension MACHINE", True),
     "load_person": ("load_person_dimension.sql", DW_DB, "dimensions", "dimension PERSON", True),
     # Enable constraints/indexes for dimensions after loading
-    "enable_dimensions": ("enable_constraints.sql", DW_DB, "dimensions", "enable and validate the constraints of the dimensions", False),
+    "enable_dimensions_dim": ("enable_constraints_dimensions.sql", DW_DB, "dimensions", "enable and validate the constraints of the dimensions", False),
+    "enable_nonclustered_dim": ("enable_nonclustered_indexes_dimensions.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
     # Load fact tables
     "disable_foreign_keys": ("disable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
     "load_usage": ("load_uage_fact.sql", DW_DB, "facts", "fact USAGE", True),
     "enable_foreign_keys": ("enable_foreign_keys.sql", DW_DB, "facts", "disable foreign keys of the fact table", False),
-    "enable_nonclustered": ("enable_nonclustered_indexes.sql", DW_DB, "dimensions", "disable constraints / nonclustered indexes of the dimensions", False),
+    "enable_dimensions_fact": ("enable_constraints_fact.sql", DW_DB, "facts", "enable and validate the constraints of the facts", False),
+    "enable_nonclustered_fact": ("enable_nonclustered_indexes_fact.sql", DW_DB, "facts", "disable constraints / nonclustered indexes of the facts", False),
     # Load the flat view into physical table
     "flat_table": ("load_flat_table.sql", DW_DB, "flat", "physical FLAT_TABLE", True),
     # Drop temporary tables
@@ -152,5 +154,5 @@ def main():
     main_wrapper(Etl(a).run)
 
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()
